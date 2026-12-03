@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="supported-color-schemes" content="light">
+<meta name="darkreader-lock">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vie privée et RGPD – Swellr</title>
+<meta name="description" content="Quelles données Swellr garde, pourquoi, combien de temps, et comment exercer tes droits en un geste.">
+<style>
+:root{--bg:#F4EFE7;--card:#FFFFFF;--navy:#0B2D4F;--blue:#0B6FBF;--tint:#E3F0FB;--text:#27425a;--muted:#5d7387;--line:#e2dccf;--orange:#FF5A36;--navy-ink:#F4EFE7;
+--head:"Bahnschrift","Barlow Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{color-scheme:only light;background:#F4EFE7;forced-color-adjust:none}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:#F4EFE7;background:var(--bg);color:#27425a;color:var(--text);font:400 17px/1.55 var(--body)}
+h1,h2,h3{font-family:var(--head);color:var(--navy);text-transform:uppercase;font-weight:700;line-height:1;margin:0;letter-spacing:.01em}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+section{padding:70px 0}
+.btn{display:inline-block;background:var(--blue);color:#fff;font:700 17px var(--body);padding:15px 28px;border-radius:12px;text-decoration:none;border:0;cursor:pointer}
+.btn:hover{filter:brightness(.92)}
+.btn.alt{background:var(--card);color:var(--navy);border:2px solid var(--line)}
+.btn.danger{background:var(--orange)}
+.link{font-size:14px;color:var(--blue);text-decoration:underline}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:58px}
+.logo{font:700 26px var(--head);color:var(--blue);text-decoration:none;letter-spacing:.02em}
+.logo i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--orange);margin-left:3px}
+nav a{margin-left:20px;text-decoration:none;font-weight:600;font-size:15px}
+nav a[aria-current]{color:var(--blue)}
+@media(max-width:640px){nav a.hide{display:none}}
+.dark{background:var(--navy);color:var(--navy-ink)}
+.dark h2,.dark h3{color:var(--navy-ink)}
+h2.big{font-size:clamp(36px,5.5vw,56px);margin-bottom:14px;max-width:16ch}
+.sub{max-width:58ch;color:var(--muted);margin:0 0 34px}
+.dark .sub{color:rgba(244,239,231,.8)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:860px){.three{grid-template-columns:1fr}}
+.tile{background:var(--card);border-radius:18px;padding:22px}
+.tile h3{font-size:30px;margin-bottom:8px}
+.tile p{margin:0;color:var(--text)}
+.dark .tile{background:rgba(255,255,255,.08)}
+.dark .tile p{color:rgba(244,239,231,.85)}
+.list{padding:0;margin:22px 0 0;list-style:none}
+.list li{padding:9px 0 9px 26px;position:relative}
+.list li::before{content:"";position:absolute;left:0;top:19px;width:12px;height:3px;background:var(--blue);border-radius:3px}
+.dark .list li::before{background:#8cc8f5}
+.page-hero{padding:48px 0 30px}
+.page-hero h1{font-size:clamp(52px,9vw,96px)}
+.page-hero p.lead{font-size:19px;max-width:52ch;margin:20px 0 0}
+.fchips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:26px}
+.fchip{padding:8px 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);font:600 13px var(--body);color:var(--navy);cursor:pointer}
+.fchip[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.tag{display:inline-block;font:700 12px var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--blue);background:var(--tint);padding:4px 10px;border-radius:99px}
+footer{padding:26px 0;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+footer nav a{margin:0 18px 0 0;font-size:14px;font-weight:600;color:var(--blue)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.upd{color:var(--muted);font-size:14px;margin-top:14px}
+.tw{overflow-x:auto;background:rgba(255,255,255,.08);border-radius:18px}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:15px}
+th,td{text-align:left;padding:14px 16px;vertical-align:top;border-top:1px solid rgba(244,239,231,.16);color:rgba(244,239,231,.85)}
+thead th{border-top:0;font:700 14px var(--body);color:var(--navy-ink);background:rgba(255,255,255,.1)}
+td:first-child{font-weight:700;color:var(--navy-ink)}
+.todo{background:rgba(255,90,54,.14);border-radius:6px;padding:0 6px;color:var(--navy);font-weight:600}
+.panel{background:rgba(255,255,255,.08);border-radius:18px;padding:24px;color:rgba(244,239,231,.85)}
+.panel h3{font-size:30px;margin-bottom:8px;color:var(--navy-ink)}
+.panel p{margin:0 0 14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:6px}
+.status{font-size:14px;color:var(--muted);min-height:1.5em;margin:10px 0 0}
+.dark .todo{background:rgba(255,90,54,.4);color:var(--navy-ink)}
+.dark .status{color:rgba(244,239,231,.8)}
+.dark .btn.alt{background:transparent;color:var(--navy-ink);border-color:rgba(244,239,231,.4)}
+.dark .fchip{background:transparent;color:var(--navy-ink);border-color:rgba(244,239,231,.4)}
+.dark .fchip[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.btn.sm{font-size:15px;padding:12px 20px}
+.dark .link{color:#8cc8f5}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="logo" href="index.html">SWELLR<i></i></a>
+<nav><a class="hide" href="index.html#spots">Spots</a><a class="hide" href="index.html#session">Session</a><a class="hide" href="actualites.html">Actualités</a><a class="hide" href="rgpd.html" aria-current="page">RGPD</a><a href="index.html#niveau">Essayer</a></nav>
+</div></header>
+
+<main>
+<section class="page-hero"><div class="wrap">
+<h1>Tes données,<br>noir sur blanc</h1>
+<p class="lead">Swellr garde le minimum pour fonctionner, et te laisse décider du reste. Cette page dit ce qui est collecté, pourquoi, sur quelle base, pendant combien de temps, qui le reçoit, et comment tout récupérer ou tout effacer.</p>
+<p class="upd">Dernière mise à jour : 4 décembre 2026</p>
+</div></section>
+
+<section style="padding-top:20px"><div class="wrap">
+<h2 class="big" style="max-width:20ch">L’essentiel en trois points</h2>
+<p class="sub">Le détail suit juste dessous.</p>
+<div class="three">
+<div class="tile"><h3>Une position, deux fois</h3><p>Ta position est lue une seule fois à l’arrivée et une fois à la fin. Elle est convertie en nom de plage, puis les coordonnées exactes sont supprimées. Aucun suivi en arrière-plan.</p></div>
+<div class="tile"><h3>Fiches anonymes</h3><p>Ce que tu envoies à Surfrider n’est pas relié à ton compte, et l’heure est arrondie à l’heure la plus proche.</p></div>
+<div class="tile"><h3>Tout est à toi</h3><p>Tu peux refuser la localisation, exporter tes données en JSON ou supprimer ton compte, depuis ton profil.</p></div>
+</div>
+</div></section>
+
+<section class="dark" id="donnees"><div class="wrap">
+<h2 class="big" style="max-width:22ch">Ce que Swellr garde</h2>
+<p class="sub">Chaque donnée a une raison d’être. Si elle n’en a pas, elle n’est pas collectée. Fournir ton compte est nécessaire pour garder ta progression ; tout le reste est facultatif.</p>
+<div class="tw"><table>
+<thead><tr><th scope="col">Donnée</th><th scope="col">Pourquoi</th><th scope="col">Base légale</th><th scope="col">Conservation</th></tr></thead>
+<tbody>
+<tr><td>Compte (connexion Google)</td><td>Adresse e-mail, identifiant Google, pseudo, niveau, badges et heures à l’eau. Sert à te connecter et à garder ta progression. Ton pseudo et tes badges sont visibles par les autres membres.</td><td>Exécution du service (art. 6.1.b)</td><td>Jusqu’à la suppression de ton compte, ou 24 mois après ta dernière session</td></tr>
+<tr><td>Position ponctuelle</td><td>Vérifier que tu es sur un spot, à l’ouverture puis à la fin de la session. Convertie en identifiant de plage, coordonnées exactes supprimées aussitôt.</td><td>Ton consentement (art. 6.1.a)</td><td>Non conservée : seul l’identifiant de plage reste</td></tr>
+<tr><td>Heures de début et de fin</td><td>Calculer la durée de ta session et tes badges.</td><td>Exécution du service</td><td>Comme ton compte</td></tr>
+<tr><td>Photo de session</td><td>Illustrer ton profil. Prise directement avec l’appareil photo, jamais importée depuis ta galerie. Elle reste privée tant que tu ne la partages pas. Cadre le spot, pas les personnes.</td><td>Ton consentement</td><td>Jusqu’à la suppression de la photo ou du compte</td></tr>
+<tr><td>Fiche Surfrider</td><td>Ressenti, deux réponses sur l’état de l’eau, conditions météo et océan du moment. Aucun lien avec ton compte, heure arrondie à l’heure.</td><td>Données anonymisées</td><td>Conservée par Surfrider pour son suivi</td></tr>
+<tr><td>Journaux techniques</td><td>Type d’événement, code d’erreur et identifiant de plage, pour comprendre un refus de localisation ou une panne d’API météo. Jamais de coordonnées ni d’identité.</td><td>Intérêt légitime (art. 6.1.f)</td><td>30 jours</td></tr>
+<tr><td>Adresse IP</td><td>Reçue par l’hébergeur et par l’API météo, comme pour tout site. Swellr ne la stocke pas.</td><td>Intérêt légitime</td><td>Selon la politique de chacun</td></tr>
+<tr><td>Stockage du navigateur</td><td>Heure de départ de session et choix de localisation, sur ton appareil. Strictement nécessaire au fonctionnement, donc sans bandeau cookies.</td><td>Strictement nécessaire</td><td>Jusqu’à la fin de la session ou à l’effacement</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section id="destinataires"><div class="wrap">
+<h2 class="big" style="max-width:20ch">Qui reçoit quoi</h2>
+<p class="sub">Swellr s’appuie sur trois acteurs, chacun pour un rôle précis.</p>
+<div class="three">
+<div class="tile"><h3>Google Firebase</h3><p>Connexion, base de données (région Union européenne) et hébergement. La connexion et l’hébergement peuvent impliquer un traitement hors de l’Union européenne, encadré par les clauses contractuelles types de Google.</p></div>
+<div class="tile"><h3>Open-Meteo</h3><p>Fournit la houle, le vent et la température de l’eau. Il reçoit les coordonnées du spot, une heure et, comme tout serveur, ton adresse IP. Jamais ta position.</p></div>
+<div class="tile"><h3>Surfrider</h3><p>Reçoit uniquement des fiches anonymes, pour appuyer sa demande d’une surveillance des eaux toute l’année.</p></div>
+</div>
+<h2 class="big" style="max-width:20ch;margin-top:56px">Les autres règles</h2>
+<div class="three" style="margin-top:20px">
+<div class="tile"><h3>Ni pub ni traceurs</h3><p>Aucun outil de mesure d’audience, aucune publicité, aucune police de caractères chargée depuis un service tiers.</p></div>
+<div class="tile"><h3>Pas de profilage</h3><p>Le score de match et le rang global sont calculés automatiquement, mais ne produisent aucun effet juridique sur toi. Tu peux toujours choisir ta plage à la main.</p></div>
+<div class="tile"><h3>À partir de 15 ans</h3><p>Avant 15 ans, l’accord d’un parent ou d’un représentant légal est nécessaire pour créer un compte.</p></div>
+</div>
+</div></section>
+
+<section class="dark" id="droits"><div class="wrap">
+<h2 class="big" style="max-width:20ch">Tes droits, en un geste</h2>
+<p class="sub">Accès, rectification, effacement, portabilité, limitation, opposition : tout passe par l’onglet Profil de l’appli. Les réglages ci-dessous agissent sur les données stockées dans ce navigateur.</p>
+<div class="panels">
+<div class="panel" role="group" aria-labelledby="t-geo">
+<h3 id="t-geo">Localisation</h3>
+<p>Autorise ou refuse la lecture ponctuelle de ta position. Tu peux changer d’avis à tout moment. Si tu refuses, tu choisis ta plage à la main et rien n’est bloqué.</p>
+<div class="row" id="geo">
+<button class="fchip" data-v="granted" aria-pressed="false">J’autorise</button>
+<button class="fchip" data-v="denied" aria-pressed="false">Je refuse</button>
+</div>
+<p class="status" id="geo-s" aria-live="polite"></p>
+</div>
+<div class="panel" role="group" aria-labelledby="t-exp">
+<h3 id="t-exp">Exporter mes données</h3>
+<p>Télécharge en JSON ce que Swellr a enregistré dans ce navigateur. Pour l’export complet de ton compte, utilise l’onglet Profil.</p>
+<button class="btn sm" id="exp" type="button">Exporter mes données (JSON)</button>
+<p class="status" id="exp-s" aria-live="polite"></p>
+</div>
+<div class="panel" role="group" aria-labelledby="t-del">
+<h3 id="t-del">Supprimer</h3>
+<p>Efface toutes les données Swellr de ce navigateur. Pour supprimer ton compte et les données associées, utilise l’onglet Profil.</p>
+<div class="row"><button class="btn sm danger" id="del" type="button">Effacer les données de cet appareil</button></div>
+<div class="row" id="del-c" hidden><button class="btn sm danger" id="del-y" type="button">Oui, tout effacer</button><button class="btn sm alt" id="del-n" type="button">Annuler</button></div>
+<p class="status" id="del-s" aria-live="polite"></p>
+</div>
+</div>
+<ul class="list">
+<li>Tu peux retirer ton consentement à tout moment, sans effet sur le reste du service.</li>
+<li>Les demandes sur ton compte sont traitées sous un mois.</li>
+<li>Une réclamation est toujours possible auprès de la <a class="link" href="https://www.cnil.fr/fr/plaintes" target="_blank" rel="noopener">CNIL</a>.</li>
+</ul>
+</div></section>
+
+<section id="responsable"><div class="wrap">
+<h2 class="big" style="max-width:20ch">Qui est responsable</h2>
+<p class="sub" style="margin-bottom:14px">Le responsable du traitement est l’équipe Swellr, auteure de ce projet réalisé pour la Nuit de l’Info 2026, en lien avec le sujet porté par Surfrider Foundation Europe. Aucun délégué à la protection des données n’est désigné. Toutes les connexions sont chiffrées (HTTPS) et chaque compte n’accède qu’à ses propres données.</p>
+<p class="sub" style="margin-bottom:0">Pour toute question, ouvre une demande sur <a class="link" href="https://github.com/RomanMrls/Nuit-Info-2026-Surfrider/issues" target="_blank" rel="noopener">le dépôt du projet</a>, sans y écrire de données personnelles. Les chiffres et exemples affichés sur le site sont des données de démonstration.</p>
+</div></section>
+</main>
+
+<footer><div class="wrap"><span>Swellr est un projet réalisé pour la Nuit de l’Info, en lien avec le sujet porté par Surfrider Foundation Europe. Exemples et chiffres de démonstration.</span><nav aria-label="Pages du site"><a href="index.html">Accueil</a><a href="actualites.html">Actualités</a><a href="rgpd.html">RGPD</a></nav></div></footer>
+
+<script>
+(function(){
+var P="swellr_";
+function keys(){var k=[];try{for(var i=0;i<localStorage.length;i++){var n=localStorage.key(i);if(n&&n.indexOf(P)===0)k.push(n);}}catch(e){}return k;}
+function $(id){return document.getElementById(id);}
+var gb=document.querySelectorAll("#geo button"),gs=$("geo-s");
+function paint(v){gb.forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-v")===v?"true":"false");});
+gs.textContent=v==="granted"?"Localisation autorisée. Ta position n’est lue qu’à l’ouverture et à la fin de ta session.":v==="denied"?"Localisation refusée. Tu choisiras ta plage à la main.":"Aucun choix enregistré pour l’instant.";}
+var cur=null;try{cur=localStorage.getItem(P+"geo_consent");}catch(e){}
+paint(cur);
+gb.forEach(function(b){b.addEventListener("click",function(){var v=b.getAttribute("data-v");
+try{localStorage.setItem(P+"geo_consent",v);}catch(e){gs.textContent="Impossible d’enregistrer ton choix dans ce navigateur.";return;}paint(v);});});
+$("exp").addEventListener("click",function(){
+var d={exporte_le:new Date().toISOString(),donnees:{}};
+keys().forEach(function(k){try{d.donnees[k.slice(P.length)]=localStorage.getItem(k);}catch(e){}});
+var n=Object.keys(d.donnees).length;
+var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:"application/json"}));
+a.download="swellr-mes-donnees.json";document.body.appendChild(a);a.click();a.remove();
+$("exp-s").textContent=n?"Fichier téléchargé ("+n+(n>1?" éléments":" élément")+").":"Fichier téléchargé. Aucune donnée Swellr n’est stockée dans ce navigateur.";});
+var dc=$("del-c"),db=$("del");
+db.addEventListener("click",function(){dc.hidden=false;db.hidden=true;$("del-y").focus();});
+$("del-n").addEventListener("click",function(){dc.hidden=true;db.hidden=false;db.focus();});
+$("del-y").addEventListener("click",function(){keys().forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});
+dc.hidden=true;db.hidden=false;paint(null);$("del-s").textContent="Données de cet appareil effacées.";});
+})();
+</script>
+</body>
+</html>

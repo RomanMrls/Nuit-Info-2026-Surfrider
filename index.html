@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="color-scheme" content="only light">
+<meta name="supported-color-schemes" content="light">
+<meta name="darkreader-lock">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Swellr – Surfer, progresser, protéger</title>
 <style>
@@ -130,13 +132,22 @@ footer{padding:26px 0;border-top:1px solid var(--line);font-size:14px;color:var(
 .legend div{display:flex;align-items:center;gap:8px;color:var(--navy);margin:3px 0}
 .legend i{width:11px;height:11px;border-radius:50%;border:1.5px solid #0B2D4F}
 @media(max-width:860px){.map{min-height:0}.map svg{position:static;height:auto;min-height:0}.pill{display:flex;flex-wrap:wrap}.legend{position:static;margin:12px;max-width:none}}
+.tag{display:inline-block;font:700 12px var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--blue);background:var(--tint);padding:4px 10px;border-radius:99px;margin-bottom:12px}
+.tile .date{display:block;margin-top:12px;color:var(--muted);font-size:14px}
+.tile h3 a{text-decoration:none}.tile h3 a:hover{text-decoration:underline}
+.tile.news-t h3{font-size:24px;line-height:1.08;text-transform:none}
+.more{margin-top:26px}
+.btn.sm{font-size:15px;padding:12px 20px}.btn.alt{background:var(--card);color:var(--navy);border:2px solid var(--line)}
+.consent{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 18px 40px rgba(11,45,79,.22);z-index:30;font-size:15px}.consent[hidden]{display:none}.consent p{margin:0 0 12px}.consent a{color:var(--blue)}.crow{display:flex;gap:10px;flex-wrap:wrap}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+footer nav a{margin:0 18px 0 0;font-size:14px;font-weight:600;color:var(--blue)}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
 <a class="logo" href="#top">SWELLR<i></i></a>
-<nav><a class="hide" href="#spots">Spots</a><a class="hide" href="#session">Session</a><a class="hide" href="#fiche">30 secondes</a><a class="hide" href="#vie-privee">Vie privée</a><a href="#niveau">Essayer</a></nav>
+<nav><a class="hide" href="#spots">Spots</a><a class="hide" href="#session">Session</a><a class="hide" href="#fiche">30 secondes</a><a class="hide" href="#vie-privee">Vie privée</a><a class="hide" href="actualites.html">Actualités</a><a class="hide" href="rgpd.html">RGPD</a><a href="#niveau">Essayer</a></nav>
 </div></header>
 
 <main id="top">
@@ -264,6 +275,18 @@ footer{padding:26px 0;border-top:1px solid var(--line);font-size:14px;color:var(
 <div class="tile"><h3>Tu peux refuser</h3><p>Sans localisation, tu choisis ta plage à la main. Rien n’est bloqué.</p></div>
 <div class="tile"><h3>Tes droits en un geste</h3><p>Exporter tes données ou supprimer ton compte, depuis ton profil.</p></div>
 </div>
+<p style="margin:26px 0 0"><a class="btn" href="rgpd.html">Voir le détail (RGPD)</a></p>
+</div></section>
+
+<section id="actualites"><div class="wrap">
+<h2 class="big" style="max-width:22ch">Les actualités de Surfrider</h2>
+<p class="sub">Les enjeux derrière chaque fiche : pollution plastique, qualité de l’eau, avenir du littoral.</p>
+<div class="three" id="latest">
+<article class="tile news-t" data-cat="Pollution plastique"><span class="tag">Pollution plastique</span><h3><a href="https://www.surfrider.fr/actualites/changeons-usage-pas-materiau/" target="_blank" rel="noopener">Papier-carton à usage unique : 5 idées reçues à déconstruire</a></h3><time class="date" datetime="2026-11-21">21 novembre 2026</time></article>
+<article class="tile news-t" data-cat="Général"><span class="tag">Général</span><h3><a href="https://www.surfrider.fr/actualites/lois-de-protection-de-locean-sous-pression-surfrider-mobilise-pour-la-presidentielle-2027/" target="_blank" rel="noopener">Lois de protection de l’Océan sous pression : Surfrider mobilisé pour la présidentielle 2027</a></h3><time class="date" datetime="2026-11-16">16 novembre 2026</time></article>
+<article class="tile news-t" data-cat="Pollution plastique"><span class="tag">Pollution plastique</span><h3><a href="https://www.surfrider.fr/actualites/bien-comprendre-le-probleme-du-plastique/" target="_blank" rel="noopener">Bien comprendre le (problème du) plastique</a></h3><time class="date" datetime="2026-11-06">6 novembre 2026</time></article>
+</div>
+<div class="more"><a class="btn" href="actualites.html">Toutes les actualités</a></div>
 </div></section>
 
 <section><div class="wrap cta-end">
@@ -273,7 +296,7 @@ footer{padding:26px 0;border-top:1px solid var(--line);font-size:14px;color:var(
 </div></section>
 </main>
 
-<footer><div class="wrap">Swellr est un projet réalisé pour la Nuit de l’Info, en lien avec le sujet porté par Surfrider Foundation Europe. Exemples et chiffres de démonstration.</div></footer>
+<footer><div class="wrap"><span>Swellr est un projet réalisé pour la Nuit de l’Info, en lien avec le sujet porté par Surfrider Foundation Europe. Exemples et chiffres de démonstration.</span><nav aria-label="Pages du site"><a href="index.html">Accueil</a><a href="actualites.html">Actualités</a><a href="rgpd.html">RGPD</a></nav></div></footer>
 
 <script>
 (function(){
@@ -288,6 +311,31 @@ function filt(){var t=qi.value.trim().toLowerCase();sp.forEach(function(s){var o
 fb.forEach(function(b){b.addEventListener("click",function(){fb.forEach(function(o){o.setAttribute("aria-pressed","false")});b.setAttribute("aria-pressed","true");cur=b.getAttribute("data-f");filt();});});
 qi.addEventListener("input",filt);
 })();
+</script>
+<script>
+(function(){
+var box=document.getElementById("latest");if(!box)return;
+function ok(n){return n&&typeof n.title==="string"&&typeof n.cat==="string"&&/^https:\/\/www\.surfrider\.fr\//.test(n.url||"")&&/^\d{4}-\d{2}-\d{2}$/.test(n.date||"");}
+fetch("actualites.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
+if(!Array.isArray(j))return;j=j.filter(ok);if(!j.length)return;j.sort(function(a,b){return a.date<b.date?1:-1;});
+box.textContent="";
+j.slice(0,3).forEach(function(n){var a=document.createElement("article");a.className="tile news-t";
+var t=document.createElement("span");t.className="tag";t.textContent=n.cat;
+var h=document.createElement("h3"),l=document.createElement("a");l.href=n.url;l.target="_blank";l.rel="noopener";l.textContent=n.title;h.appendChild(l);
+var d=document.createElement("time");d.className="date";d.setAttribute("datetime",n.date);d.textContent=new Date(n.date+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});
+a.appendChild(t);a.appendChild(h);a.appendChild(d);box.appendChild(a);});
+}).catch(function(){});
+})();
+</script>
+<div id="consent" class="consent" role="region" aria-label="Choix de localisation" hidden>
+<p><b>Localisation, une seule fois.</b> Swellr lit ta position à l’arrivée et à la fin de ta session pour trouver ton spot, puis la supprime. Sans ton accord, tu choisis ta plage à la main. <a href="rgpd.html">En savoir plus</a></p>
+<div class="crow"><button class="btn sm" type="button" data-v="granted">J’autorise</button><button class="btn sm alt" type="button" data-v="denied">Je refuse</button></div>
+</div>
+<script>
+(function(){var b=document.getElementById("consent"),k="swellr_geo_consent";if(!b)return;
+try{if(localStorage.getItem(k))return;}catch(e){return;}
+b.hidden=false;
+b.querySelectorAll("button").forEach(function(x){x.addEventListener("click",function(){try{localStorage.setItem(k,x.getAttribute("data-v"));}catch(e){}b.hidden=true;});});})();
 </script>
 </body>
 </html>

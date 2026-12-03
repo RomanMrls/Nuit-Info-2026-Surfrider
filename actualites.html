@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="supported-color-schemes" content="light">
+<meta name="darkreader-lock">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Actualités – Swellr</title>
+<meta name="description" content="Les dernières actualités de Surfrider Foundation Europe, pour comprendre ce qui se joue derrière chaque fiche Swellr.">
+<style>
+:root{--bg:#F4EFE7;--card:#FFFFFF;--navy:#0B2D4F;--blue:#0B6FBF;--tint:#E3F0FB;--text:#27425a;--muted:#5d7387;--line:#e2dccf;--orange:#FF5A36;--navy-ink:#F4EFE7;
+--head:"Bahnschrift","Barlow Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{color-scheme:only light;background:#F4EFE7;forced-color-adjust:none}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:#F4EFE7;background:var(--bg);color:#27425a;color:var(--text);font:400 17px/1.55 var(--body)}
+h1,h2,h3{font-family:var(--head);color:var(--navy);text-transform:uppercase;font-weight:700;line-height:1;margin:0;letter-spacing:.01em}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+section{padding:70px 0}
+.btn{display:inline-block;background:var(--blue);color:#fff;font:700 17px var(--body);padding:15px 28px;border-radius:12px;text-decoration:none;border:0;cursor:pointer}
+.btn:hover{filter:brightness(.92)}
+.btn.alt{background:var(--card);color:var(--navy);border:2px solid var(--line)}
+.btn.danger{background:var(--orange)}
+.link{font-size:14px;color:var(--blue);text-decoration:underline}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:58px}
+.logo{font:700 26px var(--head);color:var(--blue);text-decoration:none;letter-spacing:.02em}
+.logo i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--orange);margin-left:3px}
+nav a{margin-left:20px;text-decoration:none;font-weight:600;font-size:15px}
+nav a[aria-current]{color:var(--blue)}
+@media(max-width:640px){nav a.hide{display:none}}
+.dark{background:var(--navy);color:var(--navy-ink)}
+.dark h2,.dark h3{color:var(--navy-ink)}
+h2.big{font-size:clamp(36px,5.5vw,56px);margin-bottom:14px;max-width:16ch}
+.sub{max-width:58ch;color:var(--muted);margin:0 0 34px}
+.dark .sub{color:rgba(244,239,231,.8)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:860px){.three{grid-template-columns:1fr}}
+.tile{background:var(--card);border-radius:18px;padding:22px}
+.tile h3{font-size:30px;margin-bottom:8px}
+.tile p{margin:0;color:var(--text)}
+.dark .tile{background:rgba(255,255,255,.08)}
+.dark .tile p{color:rgba(244,239,231,.85)}
+.list{padding:0;margin:22px 0 0;list-style:none}
+.list li{padding:9px 0 9px 26px;position:relative}
+.list li::before{content:"";position:absolute;left:0;top:19px;width:12px;height:3px;background:var(--blue);border-radius:3px}
+.dark .list li::before{background:#8cc8f5}
+.page-hero{padding:48px 0 30px}
+.page-hero h1{font-size:clamp(52px,9vw,96px)}
+.page-hero p.lead{font-size:19px;max-width:52ch;margin:20px 0 0}
+.fchips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:26px}
+.fchip{padding:8px 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);font:600 13px var(--body);color:var(--navy);cursor:pointer}
+.fchip[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.tag{display:inline-block;font:700 12px var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--blue);background:var(--tint);padding:4px 10px;border-radius:99px}
+footer{padding:26px 0;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+footer nav a{margin:0 18px 0 0;font-size:14px;font-weight:600;color:var(--blue)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.news{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
+.card{background:var(--card);border-radius:18px;padding:22px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;border:1px solid transparent}
+.card:hover,.card:focus-within{border-color:var(--blue)}
+.card h3{font-size:26px;line-height:1.08;text-transform:none;font-family:var(--head)}
+.card h3 a{text-decoration:none}
+.card h3 a:hover{text-decoration:underline}
+.card .date{color:var(--muted);font-size:14px;margin-top:auto}
+.card[hidden]{display:none}
+.count{color:var(--muted);font-size:14px;margin:0 0 18px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="logo" href="index.html">SWELLR<i></i></a>
+<nav><a class="hide" href="index.html#spots">Spots</a><a class="hide" href="index.html#session">Session</a><a class="hide" href="actualites.html" aria-current="page">Actualités</a><a class="hide" href="rgpd.html">RGPD</a><a href="index.html#niveau">Essayer</a></nav>
+</div></header>
+
+<main>
+<section class="page-hero"><div class="wrap">
+<h1>Actualités</h1>
+<p class="lead">Ce que Surfrider publie sur l’océan, la qualité de l’eau et le littoral. Les mêmes enjeux que tes réponses de fin de session aident à documenter.</p>
+</div></section>
+
+<section style="padding-top:20px"><div class="wrap">
+<div class="fchips" id="fc" role="group" aria-label="Filtrer par thème"><button class="fchip" data-f="all" aria-pressed="true">Tout</button><button class="fchip" data-f="Pollution plastique" aria-pressed="false">Pollution plastique</button><button class="fchip" data-f="Adaptation des littoraux" aria-pressed="false">Adaptation des littoraux</button><button class="fchip" data-f="Environnement aquatique sain" aria-pressed="false">Environnement aquatique sain</button><button class="fchip" data-f="Général" aria-pressed="false">Général</button></div>
+<p class="count" id="count" aria-live="polite"></p>
+<div class="news" id="news">
+<article class="card" data-cat="Pollution plastique"><span class="tag">Pollution plastique</span><h3><a href="https://www.surfrider.fr/actualites/changeons-usage-pas-materiau/" target="_blank" rel="noopener">Papier-carton à usage unique : 5 idées reçues à déconstruire</a></h3><time class="date" datetime="2026-11-21">21 novembre 2026</time></article>
+<article class="card" data-cat="Général"><span class="tag">Général</span><h3><a href="https://www.surfrider.fr/actualites/lois-de-protection-de-locean-sous-pression-surfrider-mobilise-pour-la-presidentielle-2027/" target="_blank" rel="noopener">Lois de protection de l’Océan sous pression : Surfrider mobilisé pour la présidentielle 2027</a></h3><time class="date" datetime="2026-11-16">16 novembre 2026</time></article>
+<article class="card" data-cat="Pollution plastique"><span class="tag">Pollution plastique</span><h3><a href="https://www.surfrider.fr/actualites/bien-comprendre-le-probleme-du-plastique/" target="_blank" rel="noopener">Bien comprendre le (problème du) plastique</a></h3><time class="date" datetime="2026-11-06">6 novembre 2026</time></article>
+<article class="card" data-cat="Adaptation des littoraux"><span class="tag">Adaptation des littoraux</span><h3><a href="https://www.surfrider.fr/actualites/quand-nos-photos-deviennent-des-outils-de-suivi-du-littoral-le-dispositif-coastsnap/" target="_blank" rel="noopener">Quand nos photos deviennent des outils de suivi du littoral : le dispositif CoastSnap</a></h3><time class="date" datetime="2026-10-11">11 octobre 2026</time></article>
+<article class="card" data-cat="Adaptation des littoraux"><span class="tag">Adaptation des littoraux</span><h3><a href="https://www.surfrider.fr/actualites/risques-cotiers-decouvrez-la-carte-interactive-de-surfrider-foundation-europe/" target="_blank" rel="noopener">Risques côtiers : de quoi parle-t-on ?</a></h3><time class="date" datetime="2026-10-01">1 octobre 2026</time></article>
+<article class="card" data-cat="Général"><span class="tag">Général</span><h3><a href="https://www.surfrider.fr/actualites/omnibus-quand-leurope-demantele-ses-lois-environnementales/" target="_blank" rel="noopener">Omnibus : quand l’Europe démantèle ses lois environnementales</a></h3><time class="date" datetime="2026-09-16">16 septembre 2026</time></article>
+<article class="card" data-cat="Adaptation des littoraux"><span class="tag">Adaptation des littoraux</span><h3><a href="https://www.surfrider.fr/actualites/la-plage-preferee-des-francaises-le-retour/" target="_blank" rel="noopener">“La Plage Préférée des Français·es” fait son grand retour : votez pour protéger votre plage</a></h3><time class="date" datetime="2026-09-01">1 septembre 2026</time></article>
+<article class="card" data-cat="Général"><span class="tag">Général</span><h3><a href="https://www.surfrider.fr/actualites/changement-climatique-lurgence-de-locean-en-surchauffe/" target="_blank" rel="noopener">Crise climatique : l’océan surchauffe, sa température bat tous les records</a></h3><time class="date" datetime="2026-08-19">19 août 2026</time></article>
+<article class="card" data-cat="Adaptation des littoraux"><span class="tag">Adaptation des littoraux</span><h3><a href="https://www.surfrider.fr/actualites/ce-quil-faut-savoir-sur-ce-lien-indefectible-entre-climat-et-ocean/" target="_blank" rel="noopener">Ce qu’il faut savoir sur ce lien indéfectible entre Climat et Océan</a></h3><time class="date" datetime="2026-07-21">21 juillet 2026</time></article>
+<article class="card" data-cat="Adaptation des littoraux"><span class="tag">Adaptation des littoraux</span><h3><a href="https://www.surfrider.fr/actualites/les-ecosystemes-carbone-bleu-levier-attenuer-changement-climatique/" target="_blank" rel="noopener">Les écosystèmes de carbone bleu : un levier pour atténuer le changement climatique ?</a></h3><time class="date" datetime="2026-07-15">15 juillet 2026</time></article>
+<article class="card" data-cat="Environnement aquatique sain"><span class="tag">Environnement aquatique sain</span><h3><a href="https://www.surfrider.fr/actualites/pfas-eaux-de-baignade-etude-surfrider-foundation-europe/" target="_blank" rel="noopener">PFAS dans les eaux de baignade : ce que révèle l’étude de Surfrider Foundation Europe</a></h3><time class="date" datetime="2026-07-03">3 juillet 2026</time></article>
+<article class="card" data-cat="Pollution plastique"><span class="tag">Pollution plastique</span><h3><a href="https://www.surfrider.fr/actualites/plan-plastique-priorite-reemploi/" target="_blank" rel="noopener">Plan Plastique : la priorité doit rester le réemploi, pas le recyclage</a></h3><time class="date" datetime="2026-06-17">17 juin 2026</time></article>
+</div>
+</div></section>
+
+<section class="dark"><div class="wrap">
+<h2 class="big">Plus d’articles chez Surfrider</h2>
+<p class="sub">Les articles s’ouvrent sur surfrider.fr, dans un nouvel onglet. Titres et dates relevés le 3 décembre 2026.</p>
+<a class="btn" href="https://www.surfrider.fr/actualites/" target="_blank" rel="noopener">Toutes les actualités</a>
+</div></section>
+</main>
+
+<footer><div class="wrap"><span>Swellr est un projet réalisé pour la Nuit de l’Info, en lien avec le sujet porté par Surfrider Foundation Europe. Exemples et chiffres de démonstration.</span><nav aria-label="Pages du site"><a href="index.html">Accueil</a><a href="actualites.html">Actualités</a><a href="rgpd.html">RGPD</a></nav></div></footer>
+
+<script>
+(function(){
+var box=document.getElementById("news"),fc=document.getElementById("fc"),ct=document.getElementById("count"),cur="all",data=[];
+function ok(n){return n&&typeof n.title==="string"&&typeof n.cat==="string"&&/^https:\/\/www\.surfrider\.fr\//.test(n.url||"")&&/^\d{4}-\d{2}-\d{2}$/.test(n.date||"");}
+function fmt(iso){return new Date(iso+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});}
+function card(n){var a=document.createElement("article");a.className="card";a.setAttribute("data-cat",n.cat);
+var t=document.createElement("span");t.className="tag";t.textContent=n.cat;
+var h=document.createElement("h3"),l=document.createElement("a");l.href=n.url;l.target="_blank";l.rel="noopener";l.textContent=n.title;h.appendChild(l);
+var d=document.createElement("time");d.className="date";d.setAttribute("datetime",n.date);d.textContent=fmt(n.date);
+a.appendChild(t);a.appendChild(h);a.appendChild(d);return a;}
+function chips(){var cats=[];data.forEach(function(n){if(cats.indexOf(n.cat)<0)cats.push(n.cat);});
+fc.textContent="";[["all","Tout"]].concat(cats.map(function(c){return[c,c];})).forEach(function(p){
+var b=document.createElement("button");b.className="fchip";b.setAttribute("data-f",p[0]);b.setAttribute("aria-pressed",p[0]===cur?"true":"false");b.textContent=p[1];
+b.addEventListener("click",function(){cur=p[0];chips();show();});fc.appendChild(b);});}
+function show(){box.textContent="";var n=0;data.forEach(function(x){if(cur==="all"||x.cat===cur){box.appendChild(card(x));n++;}});ct.textContent=n+(n>1?" articles":" article");}
+function fromPage(){return Array.prototype.map.call(box.querySelectorAll(".card"),function(c){var a=c.querySelector("a");return{cat:c.getAttribute("data-cat"),title:a.textContent,url:a.href,date:c.querySelector("time").getAttribute("datetime")};});}
+fetch("actualites.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
+if(!Array.isArray(j))throw 0;j=j.filter(ok);if(!j.length)throw 0;j.sort(function(a,b){return a.date<b.date?1:-1;});data=j;})
+.catch(function(){data=fromPage();}).then(function(){chips();show();});
+})();
+</script>
+</body>
+</html>
