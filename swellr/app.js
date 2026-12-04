@@ -47,12 +47,13 @@
     { id: 'spots-20', label: 'Explorateur', desc: 'Consulte 20 fiches de spots', stat: 'spotsViewed', target: 20, pts: 30 },
     { id: 'avis-30', label: "Gardien de l'océan", desc: 'Envoie 30 questionnaires', stat: 'reports', target: 30, pts: 300 },
   ];
+  const count = (list) => (list ? list.length : 0);
   const goalStat = (p, stat) => ({
     reports: p.reportsCount || 0,
-    spotsReviewed: (p.spotsReviewed || []).length,
+    spotsReviewed: count(p.spotsReviewed),
     photos: p.photosCount || 0,
     messages: p.messagesCount || 0,
-    spotsViewed: (p.spotsViewed || []).length,
+    spotsViewed: count(p.spotsViewed),
   })[stat];
   const spotLevelIdx = (spot) => { const k = spot.assess && spot.assess.difficulty && spot.assess.difficulty.level; const i = LEVELS.findIndex((l) => l.key === k); return i; };
 
@@ -597,7 +598,10 @@
     if (!spot.observations && !spot.obsError) jobs.push(R.fetchJellyObservations(spot.lat, spot.lon, 30).then((o) => { spot.observations = o; spot.assess = R.assessSpot(spot, spot.marine, spot.external, spot.observations); }).catch((e) => { spot.obsError = e.message; }).then(() => { if (state.current === spot) renderSheet(spot); }));
     if (!spot.parkings && !spot.parkError) jobs.push(S.findParkings(spot.lat, spot.lon).then((p) => { spot.parkings = p; }).catch((e) => { spot.parkError = e.message; }).then(() => { if (state.current === spot) renderSheet(spot); }));
     jobs.push(loadCommunity(spot).then(() => { if (state.current === spot) renderSheet(spot); }));
-    if (state.profile && !(state.profile.spotsViewed || []).includes(spot.id)) jobs.push(bump({ spotsViewed: addUnique(state.profile.spotsViewed, spot.id) }).catch(() => {}));
+    if (state.profile) {
+      const seen = addUnique(state.profile.spotsViewed, spot.id); // même liste si la fiche a déjà été vue
+      if (seen !== state.profile.spotsViewed) jobs.push(bump({ spotsViewed: seen }).catch(() => {}));
+    }
     await Promise.all(jobs);
   }
   function closeSheet() { $('sheet').classList.add('closed'); document.body.classList.remove('sheet-open'); state.current = null; history.replaceState(null, '', location.pathname); }
@@ -776,7 +780,9 @@
   async function viewPhoto(p, spot, justPosted) {
     if (!p) return;
     const root = $('modal-root');
-    root.innerHTML = `<div class="lb" id="lb"><img src="${p.dataUrl}" alt=""><p>${esc(p.userName)} · ${esc(p.spotName || (spot && spot.name) || '')} · ${new Date(p.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}</p><div class="row">${justPosted || (state.user && p.uid === state.user.uid) ? '<button class="btn btn-orange" id="lb-share">Partager sur Instagram</button>' : `<button class="btn btn-blue" id="lb-user">Voir le profil de ${esc(p.userName)}</button>`}<button class="btn btn-pale" id="lb-close">Fermer</button></div></div>`;
+    const where = p.spotName || (spot ? spot.name : '');
+    const mine = justPosted || p.uid === state.user.uid;
+    root.innerHTML = `<div class="lb" id="lb"><img src="${p.dataUrl}" alt=""><p>${esc(p.userName)} · ${esc(where)} · ${new Date(p.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}</p><div class="row">${mine ? '<button class="btn btn-orange" id="lb-share">Partager sur Instagram</button>' : `<button class="btn btn-blue" id="lb-user">Voir le profil de ${esc(p.userName)}</button>`}<button class="btn btn-pale" id="lb-close">Fermer</button></div></div>`;
     $('lb-close').onclick = () => (root.innerHTML = '');
     if ($('lb-user')) $('lb-user').onclick = () => viewUser(p.uid, p.userName);
     $('lb').onclick = (e) => { if (e.target.id === 'lb') root.innerHTML = ''; };
@@ -844,11 +850,13 @@
     toast(`Objectif atteint : ${fresh.map((g) => g.label).join(', ')} · +${fresh.reduce((s, g) => s + g.pts, 0)} points`, 4500);
     await addPoints(fresh.reduce((s, g) => s + g.pts, 0));
   }
-  const addUnique = (list, v, max = 300) => (list || []).includes(v) ? list : [v].concat(list || []).slice(0, max);
+  const addUnique = (list, v, max = 300) => {
+    const cur = list || [];
+    return cur.includes(v) ? cur : [v].concat(cur).slice(0, max);
+  };
   // profil public : uniquement le prénom, le rang et les compteurs (jamais le niveau en surf ni la position)
   async function syncPublic() {
     const p = state.profile;
-    if (!p || !DB.publishProfile) return;
     try {
       await DB.publishProfile({ name: p.name || state.user.name, points: p.points || 0, reportsCount: p.reportsCount || 0, photosCount: p.photosCount || 0, messagesCount: p.messagesCount || 0, goalsDone: p.goalsDone || [], since: p.createdAt || p.rgpdAt || Date.now() });
     } catch (e) { /* profil public indisponible : sans conséquence pour l'appli */ }
@@ -1131,5 +1139,5 @@
     });
   })();
 
-  window.Swellr = { state, spots, openSpot, switchTab, viewUser, QUESTIONS, LEVELS, RANKS, GOALS }; // pour déboguer dans la console
+  window.Swellr = { state, spots, openSpot, switchTab, viewUser, viewPhoto, syncPublic, QUESTIONS, LEVELS, RANKS, GOALS }; // pour déboguer dans la console
 })();

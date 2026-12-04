@@ -462,7 +462,7 @@ button.tl.score-tile.on{border-color:var(--orange)}
 /* RGPD : consentement obligatoire et politique de confidentialité */
 .rgpd-check{display:flex;gap:10px;align-items:flex-start;text-align:left;font-size:13px;font-weight:700;color:var(--ink);line-height:1.45;margin:4px 0 16px;cursor:pointer}
 .rgpd-check input{width:18px;height:18px;flex:none;margin-top:1px;accent-color:var(--blue)}
-.rgpd-check .lk,.rgpd-check a{display:inline;color:var(--blue);font-weight:800;text-decoration:underline;padding:0;margin:0;border:0;background:none;font:inherit;font-weight:800;cursor:pointer}
+.rgpd-check .lk,.rgpd-check a{display:inline;font:inherit;font-weight:800;color:var(--blue);text-decoration:underline;padding:0;margin:0;border:0;background:none;cursor:pointer}
 .gbtn:disabled,.btn:disabled{opacity:.45;cursor:not-allowed}
 .rgpd-doc{font-size:13.5px;line-height:1.55;color:var(--ink);display:grid;gap:8px;max-height:52vh;overflow-y:auto;margin-bottom:14px}
 .rgpd-doc ul{display:grid;gap:6px;padding-left:18px}
