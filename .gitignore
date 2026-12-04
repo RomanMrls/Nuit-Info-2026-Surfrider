@@ -4,5 +4,11 @@ __pycache__/
 .coverage
 coverage.xml
 test-results.xml
+coverage-artifacts/
 .scannerwork/
 tmp_ci_wheels/
+node_modules/
+coverage/
+# Pages Météo Surf assemblées (générées par meteo-surf/source/assembler.py)
+meteo-surf/index.html
+OUVRIR-METEO-SURF.html

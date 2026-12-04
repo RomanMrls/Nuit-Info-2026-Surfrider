@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0273be">
+<title>Swellr · l'appli</title>
+<link rel="icon" href="logo.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#0273be">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../meteo-surf/source/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="app.css?v=20261204033242">
+</head>
+<body>
+<noscript><p style="padding:24px;font:18px system-ui">Swellr a besoin de JavaScript : ouvre ce fichier avec Chrome, Edge ou Firefox (pas dans un aperçu).</p></noscript>
+
+<!-- ===================== CONNEXION / INSCRIPTION ===================== -->
+<section class="screen hidden" id="login">
+  <div>
+    <div class="screen-card">
+      <img src="logo.png" alt="Logo Surfrider Foundation">
+      <h1 style="margin-bottom:22px">Swellr</h1>
+      <div id="login-google" class="hidden">
+        <button class="gbtn" id="btn-google"><span class="gmark">G</span>Continuer avec Google</button>
+      </div>
+      <form id="login-local" class="hidden">
+        <label class="field"><span>Ton prénom ou pseudo</span><input id="login-name" maxlength="30" autocomplete="nickname" required placeholder="ex. Maïa"></label>
+        <button class="gbtn" type="submit"><span class="gmark">G</span>Continuer</button>
+        <p class="note" id="local-note">Mode local : ton compte reste dans ce navigateur. La connexion Google s'activera quand la base Firebase sera branchée.</p>
+      </form>
+      <p class="legal-l">En continuant, tu acceptes les <a href="../index.html#mentions" target="_blank" rel="noopener">conditions d'utilisation</a>.</p>
+    </div>
+    <div class="motto">Surfer <i>·</i> Progresser <i>·</i> Protéger</div>
+  </div>
+</section>
+
+<!-- ===================== CHOIX DU NIVEAU ===================== -->
+<section class="screen hidden" id="onboard">
+  <div class="screen-card">
+    <h1>Quel est ton niveau ?</h1>
+    <p class="sub">Il reste privé : il sert seulement à te proposer des plages adaptées. Ce qui s'affiche sur ton profil, c'est ton rang de contributeur.</p>
+    <div class="levels" id="lvl-pick"></div>
+    <button class="btn btn-orange btn-block" id="btn-onboard">C'est parti</button>
+    <p class="note">Swellr va te demander ta position pour trouver les spots autour de toi. Jamais de suivi. Tu peux refuser : tu choisiras ta plage à la main.</p>
+  </div>
+</section>
+
+<!-- ===================== APPLICATION ===================== -->
+<div id="app" class="hidden">
+
+  <!-- CARTE -->
+  <section class="view" id="v-carte">
+    <div id="map"></div>
+    <div class="map-ui">
+      <button class="wchip" id="wchip" title="Météo autour de toi">
+        <span class="wi" id="w-ico"></span>
+        <span><b id="w-temp">--°</b><small id="w-place">Ta position</small></span>
+      </button>
+      <div class="search">
+        <div class="search-box">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5b7488" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="q" type="search" placeholder="Rechercher un spot ou un lieu" autocomplete="off" aria-label="Rechercher un spot ou un lieu">
+        </div>
+        <div class="search-res hidden" id="q-res"></div>
+      </div>
+      <button class="round" id="btn-play" title="Météo des prochains jours" aria-label="Météo des prochains jours">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+    </div>
+    <div class="map-tools">
+      <button class="round white" id="btn-locate" title="Me localiser" aria-label="Me localiser"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0273be" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+      <button class="round white" id="btn-layer" title="Plan / satellite" aria-label="Plan ou satellite"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0273be" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>
+    </div>
+    <div class="layers hidden" id="layers" role="dialog" aria-label="Couches de la carte"></div>
+    <div class="status hidden" id="status"></div>
+
+    <div class="fc hidden" id="fc">
+      <div class="fc-h"><b>Prévisions sur la carte · 48 h</b><button id="fc-close" aria-label="Fermer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5b7488" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="fc-chips" id="fc-chips"></div>
+      <div class="fc-player"><button class="round" id="fc-play" aria-label="Lire l'animation"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></button><input type="range" id="fc-time" min="0" max="47" value="0" aria-label="Heure"></div>
+      <div class="fc-label" id="fc-label"></div>
+      <div class="fc-status" id="fc-status"></div>
+      <div class="fc-legend" id="fc-legend"></div>
+    </div>
+
+    <button class="sugg-open hidden" id="sugg-open">Conseillés pour toi</button>
+    <div class="sugg" id="sugg">
+      <div class="sugg-h"><span id="sugg-title">Conseillés pour toi</span><span class="sugg-r"><span id="sugg-state"></span><button class="sugg-x" id="sugg-close" aria-label="Fermer les suggestions"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5b7488" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>
+      <div class="sugg-row" id="sugg-row"></div>
+    </div>
+  </section>
+
+  <!-- ACTUS -->
+  <section class="view page hidden" id="v-actus"><div class="fx" id="actus-fx" aria-hidden="true"></div><div class="page-in" id="actus-in"></div></section>
+
+  <!-- PROFIL -->
+  <section class="view page hidden" id="v-profil"><div class="page-in" id="profil-in"></div></section>
+
+  <!-- RÉGLAGES -->
+  <section class="view page hidden" id="v-reglages"><div class="page-in" id="reglages-in"></div></section>
+
+  <!-- FICHE SPOT -->
+  <aside class="sheet closed" id="sheet" aria-label="Fiche du spot">
+    <div class="grab"></div>
+    <div class="sh-head">
+      <button class="ibtn" id="sheet-close" aria-label="Fermer la fiche"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0b2a42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div style="flex:1;min-width:0"><div class="sh-name" id="sh-name"></div><div class="sh-sub" id="sh-sub"></div></div>
+      <label class="ibtn" title="Publier une photo" aria-label="Publier une photo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0273be" stroke-width="2.2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><input type="file" accept="image/*" class="hidden" id="photo-in"></label>
+    </div>
+    <div class="sheet-scroll" id="sheet-body"></div>
+  </aside>
+
+  <nav class="tabbar" aria-label="Navigation">
+    <div class="tabbar-in">
+      <button class="tab" data-tab="actus"><span class="ti"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h10M7 17h6"/></svg></span>Actus</button>
+      <button class="tab on" data-tab="carte"><span class="ti"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>Carte</button>
+      <button class="tab" data-tab="profil"><span class="ti"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg></span>Profil</button>
+    </div>
+  </nav>
+</div>
+
+<div id="modal-root"></div>
+<div class="toast hidden" id="toast"></div>
+
+<script src="../meteo-surf/source/vendor/leaflet/leaflet.js"></script>
+<script src="../meteo-surf/spots.js"></script>
+<script src="../meteo-surf/spots-infos.js"></script>
+<script src="../meteo-surf/surf-core.js"></script>
+<script src="../meteo-surf/surf-rules.js"></script>
+<script src="firebase-config.js?v=20261204033242"></script>
+<script src="swellr-db.js?v=20261204033242"></script>
+<script src="app.js?v=20261204033242"></script>
+</body>
+</html>

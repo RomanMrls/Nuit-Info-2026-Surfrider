@@ -1,0 +1,46 @@
+rules_version = '2';
+// Règles de sécurité Firestore pour Swellr.
+// À coller dans console.firebase.google.com > Firestore Database > Règles > Publier.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+
+    // Profil, sessions et photos d'un utilisateur : lui seul peut les lire et les modifier
+    match /users/{uid} {
+      allow read, write: if isMe(uid);
+      match /{sub}/{id} {
+        allow read, write: if isMe(uid);
+      }
+    }
+
+    // Spots : note moyenne lisible par tous, modifiable seulement en ajoutant une note de 1 à 5
+    match /spots/{spot} {
+      allow read: if true;
+      allow create, update: if signedIn()
+        && request.resource.data.keys().hasOnly(['ratingSum', 'ratingCount']);
+
+      // Photos et discussion : publiques en lecture, publication à son nom uniquement
+      match /photos/{id} {
+        allow read: if true;
+        allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+          && request.resource.data.dataUrl is string && request.resource.data.dataUrl.size() < 900000;
+        allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+      }
+      match /messages/{id} {
+        allow read: if true;
+        allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+          && request.resource.data.text is string && request.resource.data.text.size() <= 300;
+        allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+      }
+    }
+
+    // Questionnaires pour Surfrider : on peut en envoyer, personne ne peut les lire depuis l'appli
+    // (Surfrider les consulte dans la console Firebase). Ils ne contiennent pas d'identifiant d'utilisateur.
+    match /reports/{id} {
+      allow create: if signedIn() && !('uid' in request.resource.data);
+      allow read, update, delete: if false;
+    }
+  }
+}
