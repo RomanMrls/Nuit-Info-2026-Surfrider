@@ -66,7 +66,8 @@
       // ses photos et messages publics sont retirés
       Object.keys(localStorage).filter((k) => k.startsWith(LS + 'sp:')).forEach((k) => {
         const list = lget(k.slice(LS.length), []);
-        lset(k.slice(LS.length), list.filter((x) => x.uid !== id));
+        // les notes (sp:…:rating) sont des totaux anonymes, pas des listes : on les garde
+        if (Array.isArray(list)) lset(k.slice(LS.length), list.filter((x) => x.uid !== id));
       });
       await this.signOut();
     },
