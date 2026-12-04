@@ -7,7 +7,7 @@
 
 ## Lancer
 
-**Double-clique sur `index.html`** (ou sur `OUVRIR-METEO-SURF.html` dans le dossier parent). C'est tout : pas d'installation, pas de clé API, pas de Google, pas de serveur.
+**En ligne : https://swellr.me/meteo-surf/source/index-source.html.** Hors ligne : double-clique sur `index.html` (généré par `source/assembler.py`). C'est tout : pas d'installation, pas de clé API, pas de Google, pas de serveur.
 Il faut juste une connexion internet (carte + données météo).
 
 Astuce : `index.html#Hossegor` ouvre directement un spot.
@@ -52,7 +52,7 @@ Pourquoi Nominatim : quand la page est ouverte comme **fichier** (double-clic), 
 5. **Spots trouvés avec 🔎 gardés** dans le navigateur d'une visite à l'autre ; bouton « 💾 Spots ajoutés » pour les exporter (JSON) et les ajouter à la base du projet.
 6. **Licences** : mentions Esri, Open-Meteo (CC BY 4.0), OpenStreetMap et iNaturalist affichées sur la carte.
 
-**Modifier un calcul** : change le fichier `.ts` dans `src/utils/`, puis recompile depuis le dossier `atlas-surf-france` :
+**Modifier un calcul** : `surf-rules.js` est la version compilée des moteurs Atlas Surf d'origine (`src/utils/*.ts`, hors de ce dépôt) ; on peut aussi le modifier directement. Recompilation depuis le projet d'origine :
 
 ```
 npx esbuild src/surf-rules-entry.ts --bundle --format=iife --global-name=SurfRules --outfile=meteo-surf/surf-rules.js --footer:js="if (typeof module !== 'undefined' && module.exports) module.exports = SurfRules;"

@@ -4,8 +4,7 @@
 Utilisation (Python 3, aucune installation) :
     python assembler.py
 À lancer après avoir modifié index-source.html, ../surf-core.js, ../surf-rules.js,
-../spots.js ou ../spots-infos.js. Copie ensuite ../index.html vers
-../../OUVRIR-METEO-SURF.html si tu utilises ce raccourci.
+../spots.js ou ../spots-infos.js.
 """
 import base64
 import os

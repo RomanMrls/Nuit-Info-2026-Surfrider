@@ -19,9 +19,9 @@ L'appli utilise les moteurs de **Météo Surf** déjà présents dans `../meteo-
 
 ## Lancer l'appli
 
-- **Double-clic sur `LANCER-SWELLR.bat`** (dans `atlas-surf-france`) : lance un petit serveur et ouvre `http://localhost:8000/swellr/app.html`. Il faut Python ou Node.js installé. C'est nécessaire pour la connexion Google.
-- Un double-clic sur `app.html` marche aussi, mais en **mode local** : les comptes restent dans le navigateur, sans Google (Firebase refuse les pages ouvertes comme fichier).
-- Ne pas l'ouvrir dans l'aperçu de fichiers : il bloque JavaScript.
+- **Aller sur https://swellr.me** (le site) ou https://swellr.me/swellr/app.html (l'appli) : rien à installer, aucun serveur à lancer.
+- Le bouton **« Télécharger pour PC »** du site installe Swellr comme une application (ordinateur, Android, iPhone).
+- Une copie ouverte en double-clic fonctionne en **mode local** (comptes dans le navigateur, sans Google).
 
 ## Firebase (déjà configuré)
 

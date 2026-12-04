@@ -16,7 +16,7 @@ Version du 3 décembre 2026 · outil web gratuit pour une association à but non
 
 ## 2. Lancer l'outil
 
-- **Sur un ordinateur** : double-cliquer sur `OUVRIR-METEO-SURF.html` (dossier `atlas-surf-france`) ou sur `meteo-surf/index.html`. Les deux fichiers sont identiques.
+- **Sur un ordinateur** : ouvrir https://swellr.me/meteo-surf/source/index-source.html, ou, hors ligne, double-cliquer sur `meteo-surf/index.html` (généré par `source/assembler.py`). Les deux fichiers sont identiques.
 - **Ouvrir directement un spot** : ajouter `#nom` à l'adresse, par exemple `index.html#Hossegor`.
 - **Mettre en ligne (site de l'association)** : copier le dossier `meteo-surf` tel quel chez n'importe quel hébergeur de pages statiques (hébergement de l'association, GitHub Pages, Netlify, OVH…). Il n'y a pas de serveur, pas de base de données, rien à configurer. Une fois en ligne, trois fonctions reviennent en mieux (voir § 9).
 - **Envoyer à quelqu'un** : le fichier `index.html` seul suffit (≈ 450 Ko, tout est dedans).
@@ -99,7 +99,6 @@ Version du 3 décembre 2026 · outil web gratuit pour une association à but non
 
 | Fichier | Rôle |
 |---|---|
-| `OUVRIR-METEO-SURF.html` (dossier parent) | Raccourci : copie de `meteo-surf/index.html`. |
 | `meteo-surf/index.html` | **La page autonome** à utiliser (tout est inclus). Générée, ne pas modifier à la main. |
 | `meteo-surf/surf-core.js` | Moteur météo / mer / marées / lune / soleil / note / alertes / parkings. Réutilisable dans le navigateur ou Node 18+. |
 | `meteo-surf/surf-rules.js` | Moteurs Atlas Surf compilés (méduses, difficulté, MNS, praticabilité, iNaturalist, Wikipédia, liens). |
@@ -116,10 +115,9 @@ Version du 3 décembre 2026 · outil web gratuit pour une association à but non
 ### Modifier l'interface ou un calcul
 1. Modifier `source/index-source.html`, `surf-core.js`, `spots.js` ou `spots-infos.js`. Pour tester, ouvrir directement `source/index-source.html` (il charge les fichiers séparés).
 2. Lancer `python assembler.py` dans le dossier `source` (Python 3, rien à installer).
-3. Copier `index.html` vers `../OUVRIR-METEO-SURF.html` si ce raccourci est utilisé.
 
 ### Modifier les moteurs Atlas Surf (méduses, difficulté, MNS)
-Modifier `src/utils/*.ts` dans le projet `atlas-surf-france`, puis depuis ce dossier :
+Modifier `src/utils/*.ts` dans le projet d'origine Atlas Surf (hors de ce dépôt), puis depuis ce dossier :
 
 ```
 npx esbuild src/surf-rules-entry.ts --bundle --format=iife --global-name=SurfRules --outfile=meteo-surf/surf-rules.js --footer:js="if (typeof module !== 'undefined' && module.exports) module.exports = SurfRules;"
@@ -185,7 +183,7 @@ Si l'association ajoute de la publicité ou réserve le site aux adhérents paya
 
 | Problème | Solution |
 |---|---|
-| Page blanche | Ouvrir `meteo-surf/index.html` ou `OUVRIR-METEO-SURF.html`, pas le `index.html` du projet React à la racine. Vérifier que JavaScript est activé. |
+| Page blanche | Ouvrir https://swellr.me/meteo-surf/source/index-source.html, ou `meteo-surf/index.html` généré. Vérifier que JavaScript est activé. |
 | Carte grise ou vide | Vérifier la connexion internet ; recharger (F5). |
 | Cadre rouge « ❌ Erreur » en bas | Faire une capture d'écran et l'envoyer à la personne qui maintient l'outil. |
 | « Pas de données vagues » | Point trop loin de la mer ou lac : cliquer plus près du rivage. |
