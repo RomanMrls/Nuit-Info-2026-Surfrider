@@ -15,6 +15,7 @@ Projet de l'équipe **« Ca marchait en local »** pour la Nuit de l'Info 2026 (
 
 | Dossier / fichier | Rôle |
 |---|---|
+| `DOSSIER-DESCRIPTION.md` | le dossier de description : dépendances, fonctionnalités page par page, RGPD, sécurité, qualité |
 | `index.html` | le site (accueil, téléchargement, contact, mentions légales) |
 | `swellr/` | l'appli web (voir `swellr/LISEZMOI-SWELLR.md`) |
 | `meteo-surf/` | les moteurs météo, mer, marées, méduses et la base de spots (voir `meteo-surf/LISEZMOI.md`) |
