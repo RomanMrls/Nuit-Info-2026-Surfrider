@@ -11,7 +11,7 @@ Surfer. Progresser. Protéger.
 | `../index.html` (racine du dépôt) | Le site : accueil, connexion, téléchargement, contact, mentions légales. Les boutons « Se connecter » et « Ouvrir l'appli web » mènent à `swellr/app.html`. |
 | `app.html` + `app.css` + `app.js` | L'application : carte, fiche des spots, questionnaire, profil, réglages, actus. |
 | `swellr-db.js` | Les données des utilisateurs (compte, points, photos, discussion, questionnaires). Firebase si possible, sinon le navigateur. |
-| `firebase-config.js` | La configuration du projet Firebase « Swellr » (`swellr-49900`). |
+| `firebase-config.js` | La configuration Firebase. **Aucune clé dans Git** : le fichier versionné vaut `null` (mode local) ; sur swellr.me, le serveur (`Caddyfile` à la racine) le fabrique à partir des variables Railway `FIREBASE_*`. |
 | `firestore.rules` | Les règles de sécurité, déjà publiées dans Firebase (copie de sauvegarde). |
 | `logo.png`, `photo.jpg` | Les images. |
 
@@ -28,6 +28,7 @@ L'appli utilise les moteurs de **Météo Surf** déjà présents dans `../meteo-
 - Projet : **Swellr** (`swellr-49900`), compte raphael.ribeaucoup@gmail.com, formule gratuite Spark, Google Analytics désactivé.
 - Base **Cloud Firestore** à Paris (`europe-west9`), règles de sécurité publiées.
 - Connexion **Google** activée (Authentication).
+- **Clés** : dans Railway > service du site > *Variables*, renseigner `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_PROJECT_ID`, `FIREBASE_STORAGE_BUCKET`, `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_APP_ID` (valeurs de la console Firebase > Paramètres du projet > Vos applications). Sans ces variables, le site marche en mode local.
 - **Mise en ligne** (Railway ou autre) : ajouter le domaine du site dans Firebase > Authentication > Paramètres > *Domaines autorisés*, sinon la connexion Google sera refusée. `localhost` est autorisé d'office.
 
 ### Où sont les données
