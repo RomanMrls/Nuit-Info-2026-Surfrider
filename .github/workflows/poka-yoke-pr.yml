@@ -1,7 +1,7 @@
 # Poka-yoke : contrôle de chaque pull request avant qu'elle puisse entrer dans main.
 #
 # La branche main est protégée par le check « SonarCloud Code Analysis ». Le workflow officiel
-# Toyota (tps-challenge.yml, à ne pas modifier) ne s'exécute qu'au push sur main : ce workflow-ci
+# Toyota (appeler-tps-challenge.yml, à ne pas modifier) ne s'exécute qu'au push sur main : ce workflow-ci
 # exécute donc les mêmes suites de tests sur la PR, puis une analyse SonarCloud avec EXACTEMENT
 # le paramétrage imposé par l'usine Toyota (quality_factory/sonar.py du dépôt Haingue/nuitdelinfo2026).
 name: Poka-yoke — tests et Quality Gate des PR
