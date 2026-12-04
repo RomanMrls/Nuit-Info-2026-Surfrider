@@ -196,6 +196,18 @@ describe('Swellr — parcours utilisateur en mode local', () => {
     bad.dispatchEvent(new Event('change'));
     await waitFor(() => /Photo non publiée/.test($('toast').textContent), 'erreur photo');
     $('photo-in').dispatchEvent(new Event('change'));
+
+    // rouvrir la même fiche ne compte pas une deuxième visite (objectif « Explorateur »)
+    const vus = app.state.profile.spotsViewed.length;
+    await app.openSpot(spot);
+    await waitFor(() => app.state.profile.spotsViewed.length === vus, 'visite déjà comptée');
+    expect(app.state.profile.spotsViewed.filter((id) => id === spot.id)).toHaveLength(1);
+    // fiche ouverte avant le chargement du profil : rien n'est compté
+    const profil = app.state.profile;
+    app.state.profile = null;
+    await app.openSpot(spot);
+    expect($('sh-name').textContent).toBe(spot.name);
+    app.state.profile = profil;
   }, 20000);
 
   test('questionnaire pour Surfrider : réponses anonymes et points', async () => {
@@ -366,17 +378,48 @@ describe('Swellr — lien direct et services indisponibles', () => {
     expect(app.state.profile.points).toBe(3200);
     // profils publics des autres utilisateurs
     localStorage.setItem('swellr:pub:u2', JSON.stringify({ uid: 'u2', name: 'Ana', points: 1500, photosCount: 1, reportsCount: 12, messagesCount: 4, goalsDone: ['avis-1', 'avis-10'] }));
-    localStorage.setItem('swellr:sp:osm_node_9:photos', JSON.stringify([{ id: 'p9', uid: 'u2', userName: 'Ana', spotId: 'osm:node/9', spotName: 'La Nord', dataUrl: 'data:image/jpeg;base64,AAAA', createdAt: Date.now() }]));
+    localStorage.setItem('swellr:sp:osm_node_9:photos', JSON.stringify([
+      { id: 'p9', uid: 'u2', userName: 'Ana', spotId: 'osm:node/9', spotName: 'La Nord', dataUrl: 'data:image/jpeg;base64,AAAA', createdAt: Date.now() },
+      { id: 'p8', uid: 'u2', userName: 'Ana', spotId: 'osm:node/9', dataUrl: 'data:image/jpeg;base64,BBBB', createdAt: Date.now() - 1000 },
+    ]));
     await app.viewUser('u2', 'Ana');
     expect($('modal-root').textContent).toMatch(/Ana/);
     expect($('modal-root').textContent).toMatch(/Tempête/);
     expect($('modal-root').textContent).toMatch(/Sentinelle de la côte/);
-    expect($('modal-root').querySelectorAll('.gt')).toHaveLength(1);
+    expect($('modal-root').querySelectorAll('.gt')).toHaveLength(2);
+    expect($('modal-root').querySelector('.gt b').textContent).toBe('La Nord'); // la plus récente d'abord
     click($('u-close'));
     await app.viewUser('inconnu', 'Zoé');
     expect($('modal-root').textContent).toMatch(/pas encore de profil public/);
     click($('u-close'));
+    await app.viewUser('anonyme');
+    expect($('modal-root').textContent).toMatch(/Surfeur/);
+    click($('u-close'));
+    // base inaccessible (règles non publiées, réseau coupé) : la fiche s'affiche quand même
+    vi.spyOn(window.DB, 'getPublicProfile').mockRejectedValueOnce(new Error('permission-denied'));
+    await app.viewUser('u2', 'Ana');
+    expect($('modal-root').textContent).toMatch(/pas encore de profil public/);
+    click($('u-close'));
     await app.viewUser('');
+    // photo d'un autre surfeur : lien vers son profil ; nom du spot pris dans la fiche si la photo ne l'a pas
+    await app.viewPhoto(null);
+    app.viewPhoto({ uid: 'u2', userName: 'Ana', dataUrl: 'data:image/jpeg;base64,BBBB', createdAt: Date.now() }, { name: 'Les Cavaliers' });
+    expect($('lb').textContent).toMatch(/Ana · Les Cavaliers/);
+    click($('lb-user'));
+    await waitFor(() => $('u-close'), 'profil depuis la photo');
+    expect($('modal-root').textContent).toMatch(/Tempête/);
+    click($('u-close'));
+    app.viewPhoto({ uid: 'u1', userName: 'Léo', dataUrl: 'data:image/jpeg;base64,CCCC', createdAt: Date.now() });
+    expect($('lb-share')).not.toBeNull(); // sa propre photo : partage plutôt que profil
+    click($('lb-close'));
+    // profil public publié même pour un compte sans prénom ni date d'inscription
+    const saved = { name: app.state.profile.name, createdAt: app.state.profile.createdAt, rgpdAt: app.state.profile.rgpdAt };
+    Object.assign(app.state.profile, { name: '', createdAt: 0, rgpdAt: 0 });
+    await app.syncPublic();
+    const pubU1 = JSON.parse(localStorage.getItem('swellr:pub:u1'));
+    expect(pubU1.name).toBe('Léo');
+    expect(pubU1.since).toBeGreaterThan(0);
+    Object.assign(app.state.profile, saved);
     app.switchTab('profil');
     expect($('profil-in').querySelector('.rank-banner').className).toMatch(/t5/); // Légende de l'océan
     expect($('profil-in').textContent).toMatch(/Rang maximum/);
