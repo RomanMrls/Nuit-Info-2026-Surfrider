@@ -22,7 +22,21 @@
     { key: 'confirme', label: 'Confirmé', min: 1600, color: '#015a96', desc: 'Je surfe des vagues creuses' },
     { key: 'expert', label: 'Expert', min: 3000, color: '#0b2a42', desc: 'Grosses vagues, récifs, aucune limite, Big Z prime' },
   ];
+  // ancien système (niveau déduit des points) : sert seulement de valeur par défaut pour les profils existants
   const levelIdx = (points) => { let i = 0; LEVELS.forEach((l, j) => { if (points >= l.min) i = j; }); return i; };
+  // niveau en surf : privé, choisi par l'utilisateur, sert uniquement à proposer des plages adaptées
+  const surfIdx = () => { const p = state.profile || {}; const i = LEVELS.findIndex((l) => l.key === p.surfLevel); return i >= 0 ? i : levelIdx(p.points || 0); };
+  // rang de contribution : public, gagné avec les questionnaires et les photos (bannière de plus en plus marquée)
+  const RANKS = [
+    { min: 0, label: 'Goutte' },
+    { min: 60, label: 'Vaguelette' },
+    { min: 200, label: 'Rouleau' },
+    { min: 500, label: 'Déferlante' },
+    { min: 1200, label: 'Tempête' },
+    { min: 3000, label: "Légende de l'océan" },
+  ];
+  const rankIdx = (points) => { let i = 0; RANKS.forEach((r, j) => { if ((points || 0) >= r.min) i = j; }); return i; };
+  const rankTag = (points) => { const i = rankIdx(points); return `<span class="rk t${i}">${esc(RANKS[i].label)}</span>`; };
   const spotLevelIdx = (spot) => { const k = spot.assess && spot.assess.difficulty && spot.assess.difficulty.level; const i = LEVELS.findIndex((l) => l.key === k); return i; };
 
   // ------------------------------------------------------------------ état
@@ -135,7 +149,7 @@
     const bw = c.today.bestWindow; return bw ? bw.score : (c.now && c.now.score);
   }
   function verdictFor(spot) {
-    const userIdx = levelIdx(state.profile ? state.profile.points || 0 : 0);
+    const userIdx = surfIdx();
     const sIdx = spotLevelIdx(spot);
     const c = spot.conditions;
     const reasons = [];
@@ -155,7 +169,7 @@
   }
   async function computeRecos() {
     if (!state.pos) return;
-    const userIdx = levelIdx(state.profile.points || 0);
+    const userIdx = surfIdx();
     const sorted = spots.map((s) => ({ s, d: distTo(s) })).sort((a, b) => a.d - b.d);
     let fit = sorted.filter((x) => x.d < 250000 && (spotLevelIdx(x.s) <= userIdx));
     if (fit.length < 4) fit = sorted.slice(0, 8);
@@ -267,51 +281,56 @@
   // ------------------------------------------------------------------ prévisions 48 h sur la carte (repris de Météo Surf)
   // nuages, pluie, orages, vent, vagues : grille Open-Meteo de 16 x 12 points sur la zone affichée, animée heure par heure
   const FC = {
-    clouds: { title: 'Nuages', legend: [['#94a3b8', 'peu'], ['#64748b', 'nuageux'], ['#334155', 'couvert']] },
-    rain: { title: 'Pluie', legend: [['#93c5fd', 'faible'], ['#3b82f6', 'modérée'], ['#1d4ed8', 'forte'], ['#7c3aed', 'très forte']] },
-    storms: { title: 'Orages', legend: [['#7e22ce', 'orage'], ['#ea580c', 'risque'], ['#eab308', 'léger']] },
-    wind: { title: 'Vent', legend: [['#22c55e', '10-20'], ['#eab308', '20-30'], ['#f97316', '30-40'], ['#dc2626', '40+ km/h']] },
-    waves: { title: 'Vagues', legend: [['#60a5fa', '< 1 m'], ['#14b8a6', '1,5'], ['#22c55e', '2,5'], ['#eab308', '3,5'], ['#dc2626', '+']] },
+    clouds: { title: 'Nuages', legend: [['#94a3b8', 'gris']] },
+    rain: { title: 'Pluie', legend: [['#3b82f6', 'bleu']] },
+    storms: { title: 'Orages', legend: [['#facc15', 'éclairs']] },
+    wind: { title: 'Vent', legend: [['#a7f3d0', 'faible'], ['#fbbf24', 'fort']] },
+    waves: { title: 'Vagues', legend: [['#bfdbfe', 'petites'], ['#0ea5e9', 'grosses']] },
   };
   const fcState = Object.assign({ on: { clouds: true, rain: true, storms: true, wind: false, waves: false } }, store.get('fc', {}));
   let fcData = null, fcHour = 0, fcTimer = null, fcLoading = false, fcOpen = false, fcMoveT = null;
   const fcOverlays = {}; let fcMarks = null;
   const NX = 16, NY = 12, FC_HOURS = 48;
+  // Couleurs douces et transparentes : nuages gris, pluie bleue, orages jaunes. Les 3 sont fusionnés en une
+  // seule couche « ciel » (l'orage passe devant la pluie, qui passe devant les nuages), puis lissés.
+  const SKY = {
+    storm: (v) => (v >= 1 ? [250, 204, 21, 0.6] : v >= 0.5 ? [250, 204, 21, 0.32] : null),
+    rain: (v) => (v < 0.1 ? null : [37, 99, 235, Math.min(0.55, 0.16 + v / 10)]),
+    cloud: (v) => (v < 30 ? null : [100, 116, 139, Math.min(0.42, ((v - 30) / 70) * 0.42)]),
+  };
   const COLORS = {
-    clouds: (v) => (v < 20 ? null : v < 50 ? [148, 163, 184, 0.45] : v < 80 ? [100, 116, 139, 0.6] : [51, 65, 85, 0.72]),
-    rain: (v) => (v < 0.1 ? null : v < 0.5 ? [147, 197, 253, 0.55] : v < 2 ? [59, 130, 246, 0.7] : v < 5 ? [29, 78, 216, 0.8] : v < 10 ? [124, 58, 237, 0.85] : [219, 39, 119, 0.9]),
-    storms: (v) => (v >= 1.5 ? [126, 34, 206, 0.85] : v >= 0.75 ? [234, 88, 12, 0.6] : v >= 0.4 ? [234, 179, 8, 0.45] : null),
-    wind: (v) => (v < 10 ? null : v < 20 ? [34, 197, 94, 0.35] : v < 30 ? [234, 179, 8, 0.45] : v < 40 ? [249, 115, 22, 0.5] : v < 60 ? [220, 38, 38, 0.55] : [147, 51, 234, 0.6]),
-    waves: (v) => (v == null ? null : v < 0.5 ? [191, 219, 254, 0.55] : v < 1 ? [96, 165, 250, 0.6] : v < 1.5 ? [20, 184, 166, 0.6] : v < 2.5 ? [34, 197, 94, 0.62] : v < 3.5 ? [234, 179, 8, 0.65] : v < 5 ? [249, 115, 22, 0.7] : [220, 38, 38, 0.75]),
+    wind: (v) => (v < 15 ? null : v < 30 ? [52, 211, 153, 0.18] : v < 45 ? [251, 191, 36, 0.28] : [239, 68, 68, 0.34]),
+    waves: (v) => (v == null ? null : [14, 165, 233, Math.min(0.42, 0.08 + v / 10)]),
   };
   const gridOf = (fn) => { const g = []; for (let i = 0; i < NX * NY; i++) { g.push(fn(i)); } return g; };
-  function sample(grid, gx, gy) {
-    const x0 = Math.floor(gx), y0 = Math.floor(gy), x1 = Math.min(NX - 1, x0 + 1), y1 = Math.min(NY - 1, y0 + 1), fx = gx - x0, fy = gy - y0;
-    const a = grid[y0 * NX + x0], b = grid[y0 * NX + x1], c = grid[y1 * NX + x0], d = grid[y1 * NX + x1];
-    if (a == null || b == null || c == null || d == null) return null;
-    return a * (1 - fx) * (1 - fy) + b * fx * (1 - fy) + c * (1 - fx) * fy + d * fx * fy;
-  }
-  function gridFor(key, h) {
+  function cellColor(key, i, h) {
     const W = fcData.w, M = fcData.marine;
-    if (key === 'clouds') return gridOf((i) => W[i].hourly.cloud_cover[h]);
-    if (key === 'rain') return gridOf((i) => W[i].hourly.precipitation[h]);
-    if (key === 'wind') return gridOf((i) => W[i].hourly.wind_speed_10m[h]);
-    if (key === 'storms') return gridOf((i) => { const c = W[i].hourly.weather_code[h] || 0, cape = W[i].hourly.cape[h] || 0; return c >= 95 ? 2 : cape >= 1500 ? 1 : cape >= 800 ? 0.5 : 0; });
-    if (key === 'waves') return M ? gridOf((i) => (M[i] && M[i].hourly ? M[i].hourly.wave_height[h] : null)) : null;
-    return null;
+    if (key === 'sky') {
+      const H = W[i].hourly, code = H.weather_code[h] || 0, cape = H.cape[h] || 0;
+      const storm = code >= 95 ? 2 : cape >= 1500 ? 1 : cape >= 800 ? 0.5 : 0;
+      return (fcState.on.storms && SKY.storm(storm)) || (fcState.on.rain && SKY.rain(H.precipitation[h] || 0)) || (fcState.on.clouds && SKY.cloud(H.cloud_cover[h] || 0)) || null;
+    }
+    if (key === 'wind') return COLORS.wind(W[i].hourly.wind_speed_10m[h]);
+    return M && M[i] && M[i].hourly ? COLORS.waves(M[i].hourly.wave_height[h]) : null;
   }
   function drawOverlay(key, h) {
-    const grid = gridFor(key, h); if (!grid) return null;
+    if (key === 'waves' && !fcData.marine) return null;
+    // 1 pixel par point de grille, puis agrandi avec lissage et flou : des zones douces au lieu de blocs
+    const small = document.createElement('canvas'); small.width = NX; small.height = NY;
+    const sctx = small.getContext('2d'), img = sctx.createImageData(NX, NY), p = img.data;
+    let any = false;
+    gridOf((i) => cellColor(key, i, h)).forEach((col, i) => {
+      if (!col) return;
+      any = true; p[i * 4] = col[0]; p[i * 4 + 1] = col[1]; p[i * 4 + 2] = col[2]; p[i * 4 + 3] = Math.round(col[3] * 255);
+    });
+    if (!any) return null;
+    sctx.putImageData(img, 0, 0);
     const CW = 320, CH = Math.round((320 * (NY - 1)) / (NX - 1));
     const cv = document.createElement('canvas'); cv.width = CW; cv.height = CH;
-    const ctx = cv.getContext('2d'), img = ctx.createImageData(CW, CH), p = img.data;
-    for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) {
-      const v = sample(grid, (x / (CW - 1)) * (NX - 1), (y / (CH - 1)) * (NY - 1));
-      const col = v == null && key !== 'waves' ? null : COLORS[key](v);
-      if (!col) continue;
-      const k = (y * CW + x) * 4; p[k] = col[0]; p[k + 1] = col[1]; p[k + 2] = col[2]; p[k + 3] = Math.round(col[3] * 255);
-    }
-    ctx.putImageData(img, 0, 0);
+    const ctx = cv.getContext('2d');
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.filter = 'blur(10px)';
+    ctx.drawImage(small, -CW / (2 * (NX - 1)), -CH / (2 * (NY - 1)), CW + CW / (NX - 1), CH + CH / (NY - 1));
     return cv.toDataURL();
   }
   function fcStatus(t) { $('fc-status').textContent = t || ''; }
@@ -345,7 +364,7 @@
   }
   function clearForecast() { Object.keys(fcOverlays).forEach((k) => { map.removeLayer(fcOverlays[k]); delete fcOverlays[k]; }); if (fcMarks) fcMarks.clearLayers(); }
   const FC_ICON = {
-    storm: '<path d="M13 3l-5 9h4l-2 9 7-11h-4l2-7z" fill="#7e22ce"/>',
+    storm: '<path d="M13 3l-5 9h4l-2 9 7-11h-4l2-7z" fill="#facc15" stroke="#a16207" stroke-width="1.2" stroke-linejoin="round"/>',
     rain: `<path d="${CLOUD}" transform="translate(0 -3)" fill="#fff" stroke="#3b82f6" stroke-width="1.8"/><path d="M9 19l-1 3M13 19l-1 3M17 19l-1 3" stroke="#3b82f6" stroke-width="2" stroke-linecap="round"/>`,
     cloud: `<path d="${CLOUD}" transform="translate(0 -2)" fill="#fff" stroke="#64748b" stroke-width="1.8"/>`,
   };
@@ -353,21 +372,22 @@
     if (!fcData || !map) return;
     const h = fcHour;
     if (!fcMarks) fcMarks = L.layerGroup().addTo(map);
-    for (const key of ['clouds', 'rain', 'wind', 'waves', 'storms']) {
+    const skyOn = fcState.on.clouds || fcState.on.rain || fcState.on.storms;
+    for (const key of ['sky', 'wind', 'waves']) {
       if (fcOverlays[key]) { map.removeLayer(fcOverlays[key]); delete fcOverlays[key]; }
-      if (!fcState.on[key]) continue;
+      if (key === 'sky' ? !skyOn : !fcState.on[key]) continue;
       const url = drawOverlay(key, h);
-      if (url) fcOverlays[key] = L.imageOverlay(url, fcData.bounds, { opacity: 0.9, zIndex: 420, attribution: 'Prévisions : Open-Meteo' }).addTo(map);
+      if (url) fcOverlays[key] = L.imageOverlay(url, fcData.bounds, { opacity: 1, zIndex: 420, className: 'fc-layer', attribution: 'Prévisions : Open-Meteo' }).addTo(map);
     }
     fcMarks.clearLayers();
     if (fcState.on.clouds || fcState.on.rain || fcState.on.storms) {
-      for (let iy = 0; iy < NY; iy += 3) for (let ix = 0; ix < NX; ix += 3) {
+      for (let iy = 1; iy < NY; iy += 4) for (let ix = 1; ix < NX; ix += 4) {
         const i = iy * NX + ix, H = fcData.w[i].hourly;
         const code = H.weather_code[h] || 0, pr = H.precipitation[h] || 0, cc = H.cloud_cover[h] || 0;
         let k = null, tip = '';
-        if (code >= 95) { k = 'storm'; tip = 'Orage prévu'; }
-        else if (pr >= 0.2 || (code >= 51 && code <= 67) || code >= 80) { k = 'rain'; tip = `Pluie ${pr.toFixed(1)} mm/h`; }
-        else if (cc >= 70) { k = 'cloud'; tip = `Couvert (${Math.round(cc)} %)`; }
+        if (code >= 95 && fcState.on.storms) { k = 'storm'; tip = 'Orage prévu'; }
+        else if ((pr >= 0.2 || (code >= 51 && code <= 67) || code >= 80) && fcState.on.rain) { k = 'rain'; tip = `Pluie ${pr.toFixed(1)} mm/h`; }
+        else if (cc >= 85 && fcState.on.clouds) { k = 'cloud'; tip = `Couvert (${Math.round(cc)} %)`; }
         if (!k) continue;
         L.marker([fcData.w[i].latitude, fcData.w[i].longitude], { icon: L.divIcon({ className: '', html: `<div class="fc-ico"><svg width="18" height="18" viewBox="0 0 24 24">${FC_ICON[k]}</svg></div>`, iconSize: [28, 28], iconAnchor: [14, 14] }) }).bindTooltip(tip, { direction: 'top' }).addTo(fcMarks);
       }
@@ -395,15 +415,15 @@
   }
   function stopFc() { clearInterval(fcTimer); fcTimer = null; $('fc-play').innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>'; }
   function renderFcChips() {
-    $('fc-chips').innerHTML = Object.entries(FC).map(([k, c]) => `<button class="fchip${fcState.on[k] ? ' on' : ''}" data-k="${k}">${c.title}</button>`).join('');
-    $('fc-legend').innerHTML = Object.entries(FC).filter(([k]) => fcState.on[k]).map(([, c]) => `<div><b>${c.title}</b>${c.legend.map(([col, lab]) => `<i style="background:${col}"></i>${lab}`).join(' ')}</div>`).join('');
+    $('fc-chips').innerHTML = Object.entries(FC).map(([k, c]) => `<button class="fchip${fcState.on[k] ? ' on' : ''}" data-k="${k}"><i style="background:${c.legend[c.legend.length - 1][0]}"></i>${c.title}</button>`).join('');
+    $('fc-legend').innerHTML = Object.entries(FC).filter(([k]) => fcState.on[k]).map(([, c]) => `<span>${c.legend.map(([col]) => `<i style="background:${col}"></i>`).join('')}${c.title}</span>`).join('');
     $('fc-chips').querySelectorAll('.fchip').forEach((b) => (b.onclick = () => { fcState.on[b.dataset.k] = !fcState.on[b.dataset.k]; store.set('fc', { on: fcState.on }); renderFcChips(); if (b.dataset.k === 'waves' && fcState.on.waves && fcData && !fcData.marine) loadForecast(true); else if (fcData) renderForecast(); else loadForecast(); }));
   }
   function openForecast(open) {
     fcOpen = open;
     $('fc').classList.toggle('hidden', !open);
     $('btn-play').classList.toggle('on', open);
-    if (liveCloudLayer) liveCloudLayer.setOpacity(open ? 0 : 0.85);
+    if (liveCloudLayer) liveCloudLayer.setOpacity(open ? 0 : 0.9);
     if (open) { renderFcChips(); loadForecast().then(() => { if (fcData && !fcTimer) fcPlay(); }); }
     else { stopFc(); clearForecast(); if (here) { $('w-ico').innerHTML = wIcon(here.now.code, 26); $('w-temp').textContent = `${r0(here.now.temp)}°`; } }
   }
@@ -433,8 +453,8 @@
           const d = ctx.getImageData(0, 0, 256, 256), p = d.data;
           for (let k = 0; k < p.length; k += 4) {
             const v = (p[k] + p[k + 1] + p[k + 2]) / 3;
-            let A = 0, R = 71, G = 85, B = 105;
-            if (v > 72) { A = Math.min(0.85, 0.3 + (v - 72) / 120); if (v >= 200) { R = 147; G = 51; B = 234; A = 0.9; } else if (v >= 175) { R = 37; G = 99; B = 235; A = Math.max(A, 0.75); } }
+            let A = 0, R = 120, G = 130, B = 145;
+            if (v > 80) { A = Math.min(0.5, 0.12 + (v - 80) / 260); if (v >= 205) { R = 250; G = 204; B = 21; A = 0.6; } }
             p[k] = R; p[k + 1] = G; p[k + 2] = B; p[k + 3] = Math.round(A * 255);
           }
           ctx.putImageData(d, 0, 0);
@@ -455,7 +475,7 @@
   function setLiveClouds(on) {
     liveState.clouds = on; store.set('live', liveState);
     if (liveCloudLayer) { map.removeLayer(liveCloudLayer); liveCloudLayer = null; }
-    if (on) liveCloudLayer = new SatClouds({ opacity: 0.85, zIndex: 400, maxZoom: 19, attribution: 'Nuages © <a href="https://view.eumetsat.int" target="_blank" rel="noopener">EUMETSAT</a>' }).addTo(map);
+    if (on) liveCloudLayer = new SatClouds({ opacity: 0.9, className: 'fc-layer', zIndex: 400, maxZoom: 19, attribution: 'Nuages © <a href="https://view.eumetsat.int" target="_blank" rel="noopener">EUMETSAT</a>' }).addTo(map);
   }
   async function setLiveRain(on) {
     liveState.rain = on; store.set('live', liveState);
@@ -490,7 +510,7 @@
   function renderSugg() {
     const row = $('sugg-row');
     const list = state.recos.length ? state.recos : state.candidates.slice(0, 3);
-    $('sugg-title').textContent = `Conseillés pour toi · ${LEVELS[levelIdx(state.profile.points || 0)].label}`;
+    $('sugg-title').textContent = 'Conseillés pour toi';
     if (!list.length) { row.innerHTML = '<div class="sg skel" style="height:52px"></div><div class="sg skel" style="height:52px"></div>'; return; }
     row.innerHTML = list.map((s, i) => {
       const n = s.conditions && s.conditions.now; const d = distTo(s);
@@ -498,6 +518,11 @@
     }).join('');
     row.querySelectorAll('.sg').forEach((b) => (b.onclick = () => openSpot(byId.get(b.dataset.id))));
   }
+  // le panneau « Conseillés pour toi » peut être fermé ; un petit bouton permet de le rouvrir
+  function suggShow(on) { $('sugg').classList.toggle('hidden', !on); $('sugg-open').classList.toggle('hidden', on); store.set('suggClosed', !on); }
+  $('sugg-close').onclick = () => suggShow(false);
+  $('sugg-open').onclick = () => suggShow(true);
+  suggShow(!store.get('suggClosed', false));
   const norm = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   function closeSearch() { $('q-res').classList.add('hidden'); }
   function renderSearch() {
@@ -546,7 +571,7 @@
     $('sh-sub').textContent = [spot.zone, spot.country].filter(Boolean).join(' · ');
     map.flyTo([spot.lat, spot.lon], Math.max(map.getZoom(), 12), { duration: 0.6, paddingTopLeft: window.innerWidth >= 900 ? [480, 0] : [0, 0] });
     history.replaceState(null, '', '#' + encodeURIComponent(spot.name));
-    spot.ui = spot.ui || { day: 0 };
+    spot.ui = spot.ui || { metric: null };
     renderSheet(spot);
     // chargements en parallèle : conditions, infos externes (Wikipédia, postes de secours), méduses observées, parkings, communauté
     const jobs = [];
@@ -578,6 +603,23 @@
     return `<div class="hero">${satTiles(spot.lat, spot.lon).map((u) => `<img src="${u}" alt="" loading="lazy">`).join('')}<span class="cred">Vue satellite · Esri</span></div>`;
   }
 
+  // détail heure par heure (6 h – 21 h) de la journée pour une tuile
+  const DETAIL_TITLE = { meteo: 'Météo', vagues: 'Vagues', vent: 'Vent', eau: 'Eau', maree: 'Marée', note: 'Note surf' };
+  function dayDetail(spot, metric) {
+    const c = spot.conditions; const date = c.today ? c.today.date : c.now.date;
+    const hours = c.hours.filter((x) => x.date === date && x.hour >= 6 && x.hour <= 21);
+    const cell = (x, body) => `<div class="hc${x.ms === c.now.ms ? ' now' : ''}"><small>${x.hour} h</small>${body}</div>`;
+    let body;
+    if (metric === 'meteo') body = hours.map((x) => cell(x, `${wIcon(x.code, 22)}<b>${r0(x.temp)}°</b><span>${x.precip ? `${r1(x.precip)} mm` : `${r0(x.precipProb || 0)} %`}</span>`)).join('');
+    else if (metric === 'vagues') body = hours.map((x) => cell(x, `<b>${r1(x.wave)} m</b><span>${r0(x.swellPeriod != null ? x.swellPeriod : x.wavePeriod)} s · ${esc(S.compass(x.swellDir != null ? x.swellDir : x.waveDir))}</span>`)).join('');
+    else if (metric === 'vent') body = hours.map((x) => cell(x, `<b>${r0(x.wind)}</b><span>km/h ${esc(S.compass(x.windDir))}</span><span>raf. ${r0(x.gusts)}</span>`)).join('');
+    else if (metric === 'eau') body = hours.filter((x, i) => i % 3 === 0).map((x) => cell(x, `<b>${r1(x.sst)}°</b>`)).join('');
+    else if (metric === 'maree') {
+      const ext = (c.tideExtremes || []).filter((t) => t.time.slice(0, 10) === date);
+      body = ext.length ? ext.map((t) => `<div class="hc tide-x"><small>${t.type === 'PM' ? 'Pleine mer' : 'Basse mer'}</small><b>${esc(t.time.slice(11, 16))}</b><span>${r1(t.height)} m</span></div>`).join('') : '<div class="empty">Marée faible ou inconnue ici.</div>';
+    } else body = hours.map((x) => cell(x, `<b class="sc" style="background:${SC_COL(x.score)}">${x.score == null ? '–' : x.score}</b>`)).join('');
+    return `<div class="dday"><div class="dday-h">${esc(DETAIL_TITLE[metric] || '')} · ${esc(dayName(date, true))}</div><div class="hstrip">${body}</div></div>`;
+  }
   const SC_COL = (s) => (s == null ? '#c4cfd8' : s >= 8 ? '#1f9d6a' : s >= 6 ? '#7cc4a4' : s >= 4 ? '#e0a100' : '#c4cfd8');
   function renderSheet(spot) {
     const c = spot.conditions, a = spot.assess, n = c && c.now;
@@ -611,18 +653,22 @@
     // 3. photo (petite)
     h += heroHtml(spot);
 
-    // 4. maintenant
+    // 4. maintenant : chaque tuile s'ouvre sur le détail de toute la journée
     if (n) {
       const tide = n.tide;
-      const T = (icon, val, lab, cls = '') => `<div class="tl ${cls}">${icon}<b>${val}</b><span>${lab}</span></div>`;
-      h += `<div class="sec"><div class="sec-h"><span>Maintenant</span><small>${esc(n.time.slice(11, 16))}</small></div><div class="tiles">
-        ${T(wIcon(n.code, 24), `${r0(n.temp)}°`, esc(n.weather.label))}
-        ${T(ico('wave', '#0273be'), `${r1(n.wave)} m`, `${r0(n.swellPeriod != null ? n.swellPeriod : n.wavePeriod)} s`)}
-        ${T(ico('wind', '#0273be'), `${r0(n.wind)} km/h`, esc(n.windRel.type === 'offshore' ? 'de terre' : n.windRel.type === 'onshore' ? 'de mer' : n.windRel.type === 'side' ? 'de travers' : S.compass(n.windDir)))}
-        ${T(ico('drop', '#0273be'), `${r0(n.sst)}°`, esc((c.wetsuit || 'eau').replace(/^Combinaison /, '')))}
-        ${T(ico(tide && tide.trend === 'descendante' ? 'down' : 'up', '#0273be'), tide && tide.trend ? (tide.trend === 'montante' ? 'Montante' : 'Descendante') : 'Marée', tide && tide.tideHour ? `${tide.tideHour}e heure` : (c.tideNegligible ? 'faible' : '–'))}
-        ${T(ico('star', '#fff'), n.score != null ? `${n.score}/10` : '–', esc(n.scoreLabel.label), 'score-tile')}
+      const metric = spot.ui.metric || null;
+      const T = (key, icon, val, lab, cls = '') => `<button class="tl ${cls}${metric === key ? ' on' : ''}" data-metric="${key}" aria-expanded="${metric === key}">${icon}<b>${val}</b><span>${lab}</span></button>`;
+      h += `<div class="sec"><div class="sec-h"><span>Maintenant</span><small>${esc(n.time.slice(11, 16))} · touche une case pour la journée</small></div><div class="tiles">
+        ${T('meteo', wIcon(n.code, 24), `${r0(n.temp)}°`, esc(n.weather.label))}
+        ${T('vagues', ico('wave', '#0273be'), `${r1(n.wave)} m`, `${r0(n.swellPeriod != null ? n.swellPeriod : n.wavePeriod)} s`)}
+        ${T('vent', ico('wind', '#0273be'), `${r0(n.wind)} km/h`, n.gusts != null ? `rafales ${r0(n.gusts)}` : esc(S.compass(n.windDir)))}
+        ${T('eau', ico('drop', '#0273be'), `${r0(n.sst)}°`, esc((c.wetsuit || 'eau').replace(/^Combinaison /, '')))}
+        ${T('maree', ico(tide && tide.trend === 'descendante' ? 'down' : 'up', '#0273be'), tide && tide.trend ? (tide.trend === 'montante' ? 'Montante' : 'Descendante') : 'Marée', tide && tide.tideHour ? `${tide.tideHour}e heure` : (c.tideNegligible ? 'faible' : '–'))}
+        ${T('note', ico('star', '#fff'), n.score != null ? `${n.score}/10` : '–', esc(n.scoreLabel.label), 'score-tile')}
       </div>`;
+      if (metric) h += dayDetail(spot, metric);
+      const today = c.today;
+      if (today && today.verdict) h += `<div class="verdict"><b>Aujourd'hui</b> · ${esc((today.verdict.label || '').replace(/^[^\p{L}]+/u, ''))}${today.bestWindow ? ` · meilleur créneau ${esc(today.bestWindow.start)}–${esc(today.bestWindow.end)}` : ''}</div>`;
       const al = [];
       if (!v.ok && v.reasons.length) al.push({ level: 'warn', text: v.reasons.join(' · ') });
       if (a.today && a.today.harderThanUsual) al.push({ level: 'warn', text: a.today.text });
@@ -631,15 +677,6 @@
       if (n.tide && n.tide.baineRisk && (n.wave || 0) >= 0.8) al.push({ level: 'info', text: 'Courants de baïne possibles à cette heure de marée' });
       const uniq = [...new Map(al.map((x) => [x.text, x])).values()].slice(0, 3);
       if (uniq.length) h += `<div class="alerts">${uniq.map((x) => `<div class="al ${x.level === 'danger' ? 'danger' : x.level === 'warn' ? 'warn' : ''}">${ico(x.level === 'info' ? 'info' : 'alert', x.level === 'danger' ? '#d94b2b' : x.level === 'warn' ? '#b07d00' : '#0273be', 18)}<span>${esc(x.text)}</span></div>`).join('')}</div>`;
-      h += '</div>';
-
-      // 5. 7 jours
-      const di = Math.min(spot.ui.day, c.days.length - 1); const day = c.days[di];
-      h += `<div class="sec"><div class="sec-h"><span>7 jours</span></div><div class="days">${c.days.map((x, i) => `<button class="day${i === di ? ' on' : ''}" data-day="${i}">${i === 0 ? 'Auj.' : esc(dayName(x.date))}<span class="e">${wIcon(x.code, 22)}</span><b>${r1(x.waveMax)} m</b><small>${r0(x.windMax)} km/h</small><span class="vd v-${x.verdict ? x.verdict.key : 'na'}"></span></button>`).join('')}</div>`;
-      h += `<div class="verdict"><b>${esc(dayName(day.date, true))}</b> · ${esc((day.verdict ? day.verdict.label : '').replace(/^[^\p{L}]+/u, ''))}${day.bestWindow ? ` · meilleur créneau ${esc(day.bestWindow.start)}–${esc(day.bestWindow.end)}` : ''}</div>`;
-      if (day.tides && day.tides.length) h += `<div class="tides">${day.tides.map((t) => `<div class="tide">${t.type === 'PM' ? 'Pleine mer' : 'Basse mer'} <b>${esc(t.time.slice(11, 16))}</b></div>`).join('')}</div>`;
-      const hours = c.hours.filter((x) => x.date === day.date && x.hour >= 6 && x.hour <= 21);
-      h += `<details class="box slim"><summary>${ico('wave', '#0273be', 18)}<span>Heure par heure</span><span class="pill">${esc(dayName(day.date))}</span></summary><div class="box-in" style="overflow-x:auto"><table class="hours"><tr><th>h</th><th>Vagues</th><th>Vent</th><th>Marée</th><th>Note</th></tr>${hours.map((x) => `<tr><td>${x.hour}h</td><td>${r1(x.wave)} m · ${r0(x.swellPeriod != null ? x.swellPeriod : x.wavePeriod)} s</td><td>${r0(x.wind)} ${esc(S.compass(x.windDir))}</td><td>${esc(x.tide && x.tide.trend ? (x.tide.trend === 'montante' ? 'monte' : 'descend') : '–')}</td><td><span class="sc" style="background:${SC_COL(x.score)}">${x.score == null ? '–' : x.score}</span></td></tr>`).join('')}</table></div></details>`;
       h += '</div>';
     } else if (spot.condError) {
       h += '<div class="sec"><div class="empty">Conditions indisponibles pour le moment. Vérifie ta connexion internet.</div></div>';
@@ -658,7 +695,7 @@
 
     // 8. discussion
     h += `<div class="sec"><div class="sec-h"><span>Discussion</span><small>publique</small></div><div class="msgs">`;
-    h += com.msgs.length ? com.msgs.slice(0, 12).map((m) => `<div class="msg"><span class="av">${esc(initials(m.userName))}</span><p><b>${esc(m.userName)}</b>${esc(m.text)} <span>· ${ago(m.createdAt)}</span></p></div>`).join('') : '<div class="empty">Personne n\'a encore écrit ici. Dis comment c\'est à l\'eau !</div>';
+    h += com.msgs.length ? com.msgs.slice(0, 12).map((m) => `<div class="msg"><span class="av t${rankIdx(m.userPoints)}">${esc(initials(m.userName))}</span><p><b>${esc(m.userName)}</b>${rankTag(m.userPoints)}${esc(m.text)} <span>· ${ago(m.createdAt)}</span></p></div>`).join('') : '<div class="empty">Personne n\'a encore écrit ici. Dis comment c\'est à l\'eau !</div>';
     h += `</div><form class="chat-in" data-chat><input maxlength="300" placeholder="Comment c'est à l'eau ?" aria-label="Message"><button class="btn btn-blue" style="padding:10px 16px">Envoyer</button></form></div>`;
 
     // 9. tout le reste, regroupé
@@ -680,7 +717,7 @@
 
     const body = $('sheet-body'); const top = body.scrollTop;
     body.innerHTML = h; body.scrollTop = top;
-    body.querySelectorAll('[data-day]').forEach((b) => (b.onclick = () => { spot.ui.day = +b.dataset.day; renderSheet(spot); }));
+    body.querySelectorAll('[data-metric]').forEach((b) => (b.onclick = () => { spot.ui.metric = spot.ui.metric === b.dataset.metric ? null : b.dataset.metric; renderSheet(spot); }));
     const q = body.querySelector('[data-act="quiz"]'); if (q) q.onclick = () => openQuiz(spot);
     body.querySelectorAll('[data-photo]').forEach((inp) => (inp.onchange = (e) => uploadPhoto(spot, e.target.files[0])));
     body.querySelectorAll('[data-photo-id]').forEach((b) => (b.onclick = () => viewPhoto(com.photos.find((p) => p.id === b.dataset.photoId), spot)));
@@ -688,7 +725,7 @@
     form.onsubmit = async (e) => {
       e.preventDefault(); const inp = form.querySelector('input'); const t = inp.value.trim(); if (!t) return;
       inp.disabled = true;
-      try { await DB.addMessage(spot.id, t); inp.value = ''; await loadCommunity(spot); renderSheet(spot); }
+      try { await DB.addMessage(spot.id, t, state.profile.points || 0); inp.value = ''; await loadCommunity(spot); renderSheet(spot); }
       catch (err) { toast('Message non envoyé : ' + err.message); }
       inp.disabled = false;
     };
@@ -748,11 +785,11 @@
   ];
   function pickQuestions() { const ids = QUESTIONS.map((q) => q.id); for (let i = ids.length - 1; i > 0; i--) { const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [ids[i], ids[j]] = [ids[j], ids[i]]; } return ids.slice(0, 3); }
   async function addPoints(n) {
-    const before = levelIdx(state.profile.points || 0);
+    const before = rankIdx(state.profile.points);
     state.profile.points = (state.profile.points || 0) + n;
     await DB.saveProfile({ points: state.profile.points });
-    const after = levelIdx(state.profile.points);
-    if (after > before) { toast(`Nouveau niveau : ${LEVELS[after].label} !`, 4000); computeRecos(); }
+    const after = rankIdx(state.profile.points);
+    if (after > before) toast(`Nouveau rang de contributeur : ${RANKS[after].label} !`, 4000);
   }
   function openQuiz(spot) {
     if (!spot) return;
@@ -824,10 +861,27 @@
     { tag: 'Général', title: "Lois de protection de l'Océan sous pression : Surfrider mobilisé pour la présidentielle 2027", date: '16 novembre 2026', url: 'https://www.surfrider.fr/actualites/lois-de-protection-de-locean-sous-pression-surfrider-mobilise-pour-la-presidentielle-2027/' },
     { tag: 'Pollution plastique', title: 'Bien comprendre le (problème du) plastique', date: '6 novembre 2026', url: 'https://www.surfrider.fr/actualites/bien-comprendre-le-probleme-du-plastique/' },
   ];
+  // ambiance de la page Actus selon la météo autour de soi : reflets de lumière, gouttes de pluie ou ciel couvert
+  function skyOf(n) {
+    if (!n) return 'clair';
+    const code = n.code || 0;
+    if (code >= 95) return 'orage';
+    if ((n.precip || 0) >= 0.1 || (code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return 'pluie';
+    if (code >= 3) return 'couvert';
+    return 'clair';
+  }
+  function renderSkyFx(sky) {
+    const fx = $('actus-fx');
+    fx.className = `fx fx-${sky}`;
+    // gouttes réparties régulièrement (pas d'aléatoire) : position et décalage dérivés de l'indice
+    fx.innerHTML = sky === 'pluie' || sky === 'orage'
+      ? Array.from({ length: 36 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${((i * 53) % 100) / 100}s;animation-duration:${0.7 + ((i * 29) % 40) / 100}s"></i>`).join('')
+      : '';
+  }
   function renderActus() {
-    const lv = LEVELS[levelIdx(state.profile.points || 0)];
     const best = state.recos[0];
-    let h = `<div class="page-h"><h1>Actus</h1><span class="bdg">${esc(lv.label)}</span></div>`;
+    const sky = skyOf(here && here.now);
+    let h = `<div class="page-h"><h1>Actus</h1>${here && here.now ? `<span class="wpill">${wIcon(here.now.code, 22)}<b>${r0(here.now.temp)}°</b><small>${esc(here.now.weather.label)}</small></span>` : ''}</div>`;
     if (!best) h += `<div class="today"><div class="today-h">Conseillé pour toi aujourd'hui</div><div class="skel" style="height:150px;opacity:.4"></div><div class="today-why">Calcul des conditions sur les spots autour de toi…</div></div>`;
     else {
       const n = best.conditions && best.conditions.now, t = best.conditions && best.conditions.today;
@@ -842,19 +896,20 @@
     h += NEWS.map((x, i) => `<a class="news" href="${x.url}" target="_blank" rel="noopener"><div class="nimg" style="${i === 0 ? "background-image:url('photo.jpg')" : i === 1 ? 'background-color:#015a96' : 'background-color:#9dceee'}"></div><div><span class="ntag">${esc(x.tag)}</span><b>${esc(x.title)}</b><small>${esc(x.date)}</small></div></a>`).join('');
     h += `<a class="news don" href="https://donate.surfrider.eu/" target="_blank" rel="noopener"><div class="nimg" style="background:#f07143;display:grid;place-items:center">${ico('heart', '#fff', 34)}</div><div><span class="ntag" style="color:#d95c30">Association</span><b>Soutenir Surfrider Foundation</b><small>Faire un don · donate.surfrider.eu</small></div></a>`;
     $('actus-in').innerHTML = h;
+    renderSkyFx(sky);
     $('actus-in').querySelectorAll('[data-open]').forEach((b) => (b.onclick = () => openSpot(byId.get(b.dataset.open))));
   }
 
   // ------------------------------------------------------------------ profil
   let pTab = 'photos';
   async function renderProfile() {
-    const p = state.profile; const pts = p.points || 0; const i = levelIdx(pts); const lv = LEVELS[i]; const next = LEVELS[i + 1];
-    const pct = next ? Math.round(((pts - lv.min) / (next.min - lv.min)) * 100) : 100;
+    const p = state.profile; const pts = p.points || 0; const ri = rankIdx(pts); const rk = RANKS[ri]; const nextRk = RANKS[ri + 1];
+    const pct = nextRk ? Math.round(((pts - rk.min) / (nextRk.min - rk.min)) * 100) : 100;
     const av = state.user.photoURL ? `<img src="${esc(state.user.photoURL)}" alt="">` : esc(initials(p.name));
     const quizzes = state.sessions.filter((s) => s.type === 'questionnaire' || s.minutes == null);
     let h = `<div class="page-h"><h1>${esc(p.name)}</h1><button class="ibtn" id="to-settings" aria-label="Réglages"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0b2a42" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>`;
-    h += `<div class="prow"><div class="avatar">${av}</div><div class="pstats"><div><b>${pts}</b><span>points</span></div><div><b>${state.userPhotos.length}</b><span>photos</span></div><div><b>${p.reportsCount || 0}</b><span>questionnaires</span></div></div></div>`;
-    h += `<div class="lvl"><div class="lvl-row"><span>Niv. ${i + 1} · ${esc(lv.label)}</span><b>${next ? `${next.min - pts} pts avant ${esc(next.label.toLowerCase())}` : 'Niveau max'}</b></div><div class="bar"><i style="width:${pct}%"></i></div><small>+${QUIZ_POINTS} pts par questionnaire, +${PHOTO_POINTS} pts par photo</small></div>`;
+    h += `<div class="prow"><div class="avatar t${ri}">${av}</div><div class="pstats"><div><b>${pts}</b><span>points</span></div><div><b>${state.userPhotos.length}</b><span>photos</span></div><div><b>${p.reportsCount || 0}</b><span>questionnaires</span></div></div></div>`;
+    h += `<div class="rank-banner t${ri}"><div class="rb-top"><span class="rb-name">${esc(rk.label)}</span><span class="rb-pts">${nextRk ? `${nextRk.min - pts} pts avant ${esc(nextRk.label)}` : 'Rang maximum'}</span></div><div class="bar"><i style="width:${pct}%"></i></div><small>Rang de contributeur · +${QUIZ_POINTS} pts par questionnaire, +${PHOTO_POINTS} pts par photo</small></div>`;
     h += `<div class="pbtns"><button class="btn btn-pale" id="p-edit">Modifier le profil</button></div>`;
     h += `<div class="ptabs"><button data-pt="photos" class="${pTab === 'photos' ? 'on' : ''}">Mes photos</button><button data-pt="quiz" class="${pTab === 'quiz' ? 'on' : ''}">Mes questionnaires</button></div>`;
     if (pTab === 'photos') {
@@ -870,17 +925,17 @@
     $('profil-in').querySelectorAll('[data-ph]').forEach((b) => (b.onclick = () => viewPhoto(state.userPhotos.find((x) => x.id === b.dataset.ph))));
   }
   function editProfile() {
-    const p = state.profile; const i = levelIdx(p.points || 0);
+    const p = state.profile; const i = surfIdx();
     modal(`<div class="grab"></div><div class="qtitle" style="margin-top:4px">Modifier le profil</div>
       <label class="field" style="margin-top:14px"><span>Prénom ou pseudo</span><input id="e-name" maxlength="30" value="${esc(p.name)}"></label>
-      <label class="field"><span>Niveau</span><select id="e-lvl">${LEVELS.map((l, k) => `<option value="${k}" ${k === i ? 'selected' : ''}>${l.label}</option>`).join('')}</select></label>
-      <p class="muted" style="font-size:12.5px;margin-bottom:14px">Changer de niveau remet tes points au début de ce niveau.</p>
+      <label class="field"><span>Ton niveau en surf (privé)</span><select id="e-lvl">${LEVELS.map((l, k) => `<option value="${k}" ${k === i ? 'selected' : ''}>${l.label}</option>`).join('')}</select></label>
+      <p class="muted" style="font-size:12.5px;margin-bottom:14px">Jamais affiché : il sert seulement à te proposer des plages adaptées.</p>
       <button class="btn btn-orange btn-block" id="e-save">Enregistrer</button><button class="skip" id="e-cancel">Annuler</button>`, (root, close) => {
       $('e-cancel').onclick = close;
       $('e-save').onclick = async () => {
         const name = $('e-name').value.trim() || p.name; const k = +$('e-lvl').value;
         const patch = { name };
-        if (k !== i) patch.points = LEVELS[k].min;
+        if (k !== i) patch.surfLevel = LEVELS[k].key;
         Object.assign(state.profile, patch); await DB.saveProfile(patch);
         close(); toast('Profil enregistré'); renderProfile();
         if (k !== i) computeRecos();
@@ -941,8 +996,8 @@
     const draw = () => { $('lvl-pick').innerHTML = LEVELS.map((l, i) => `<button class="lvl-opt${i === pick ? ' on' : ''}" data-i="${i}"><i style="background:${l.color}"></i><span><b>${l.label}</b><small>${l.desc}</small></span></button>`).join(''); $('lvl-pick').querySelectorAll('button').forEach((b) => (b.onclick = () => { pick = +b.dataset.i; draw(); })); };
     draw();
     $('btn-onboard').onclick = async () => {
-      state.profile = Object.assign(state.profile || {}, { points: LEVELS[pick].min, isNew: false, geo: true, notif: false, reportsCount: 0 });
-      await DB.saveProfile({ name: state.profile.name || state.user.name, points: state.profile.points, isNew: false, geo: true, notif: false, reportsCount: 0 });
+      state.profile = Object.assign(state.profile || {}, { surfLevel: LEVELS[pick].key, points: (state.profile && state.profile.points) || 0, isNew: false, geo: true, notif: false, reportsCount: (state.profile && state.profile.reportsCount) || 0 });
+      await DB.saveProfile({ name: state.profile.name || state.user.name, surfLevel: state.profile.surfLevel, points: state.profile.points, isNew: false, geo: true, notif: false, reportsCount: state.profile.reportsCount });
       $('onboard').classList.add('hidden');
       enterApp();
     };
@@ -958,6 +1013,10 @@
     if (h) { const sp = spots.find((s) => norm(s.name) === norm(h)) || spots.find((s) => norm(s.name).includes(norm(h))); if (sp) openSpot(sp); }
   }
 
+  // arrivée depuis le bouton « Télécharger » du site : marche à suivre pour installer l'appli
+  if (/[?&]installer=1/.test(location.search)) {
+    toast(/iphone|ipad|ipod/i.test(navigator.userAgent || '') ? "Pour installer Swellr : Partager › « Sur l'écran d'accueil »." : "Pour installer Swellr : icône d'installation dans la barre d'adresse, ou menu › « Installer Swellr ».", 8000);
+  }
   (async function boot() {
     await window.SwellrDB.start();
     let handled = null;
@@ -967,10 +1026,10 @@
       if (!u) { showLogin(); return; }
       state.profile = (await DB.getProfile()) || { name: u.name, isNew: true };
       if (!state.profile.name) state.profile.name = u.name;
-      if (state.profile.isNew || state.profile.points == null) showOnboard();
+      if (state.profile.isNew || (state.profile.points == null && !state.profile.surfLevel)) showOnboard();
       else enterApp();
     });
   })();
 
-  window.Swellr = { state, spots, openSpot, switchTab, QUESTIONS, LEVELS }; // pour déboguer dans la console
+  window.Swellr = { state, spots, openSpot, switchTab, QUESTIONS, LEVELS, RANKS }; // pour déboguer dans la console
 })();

@@ -28,12 +28,15 @@ async function waitFor(check, what, timeout = 8000) {
 const click = (el) => el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 const visible = (id) => !$(id).classList.contains('hidden');
 
+const toasts = []; // tous les messages affichés depuis le dernier démarrage
 let leaflet;
 let network;
 
 /** Démarre l'appli comme le ferait app.html (scripts dans le même ordre). */
 async function bootApp(hash = '') {
   document.body.innerHTML = APP_BODY;
+  toasts.length = 0;
+  new MutationObserver(() => toasts.push($('toast').textContent)).observe($('toast'), { childList: true, characterData: true, subtree: true });
   history.replaceState(null, '', `/swellr/app.html${hash}`);
   leaflet = fakeLeaflet();
   window.L = leaflet.L;
@@ -80,13 +83,21 @@ describe('Swellr — parcours utilisateur en mode local', () => {
     expect($('lvl-pick').querySelectorAll('button')[1].classList.contains('on')).toBe(true);
     click($('btn-onboard'));
     await waitFor(() => visible('app'), 'ouverture de l’appli');
-    expect(app.state.profile.points).toBe(600);
+    // le niveau en surf est privé et ne donne aucun point : seules les contributions en rapportent
+    expect(app.state.profile.surfLevel).toBe('intermediaire');
+    expect(app.state.profile.points).toBe(0);
   });
 
   test('la carte propose des spots conseillés avec leurs conditions', async () => {
     await waitFor(() => app.state.recos.length > 0, 'calcul des recommandations', 15000);
     expect(app.state.pos).toEqual({ lat: 43.66, lon: -1.44 });
-    expect($('sugg-title').textContent).toMatch(/Intermédiaire/);
+    expect($('sugg-title').textContent).toBe('Conseillés pour toi'); // le niveau du surfeur n'est jamais affiché
+    // le panneau se ferme et se rouvre
+    click($('sugg-close'));
+    expect(visible('sugg')).toBe(false);
+    expect(visible('sugg-open')).toBe(true);
+    click($('sugg-open'));
+    expect(visible('sugg')).toBe(true);
     await waitFor(() => $('sugg-row').querySelectorAll('.sg').length > 0, 'suggestions');
     await waitFor(() => $('w-temp').textContent === '16°', 'météo du lieu');
     // la carte bouge et zoome : les autres spots apparaissent en petit
@@ -126,14 +137,22 @@ describe('Swellr — parcours utilisateur en mode local', () => {
     await waitFor(() => spot.parkings && spot.external && spot.observations && spot.community, 'chargement de la fiche');
     const body = $('sheet-body');
     expect(body.textContent).toMatch(/Parking de la Gravière/);
-    const day = body.querySelector('[data-day="1"]');
-    if (day) click(day);
+    expect(body.textContent).not.toMatch(/7 jours/);
+    expect(body.textContent).not.toMatch(/de terre/);
+    for (const m of ['meteo', 'vagues', 'vent', 'eau', 'maree', 'note']) {
+      click($('sheet-body').querySelector(`[data-metric="${m}"]`));
+      expect($('sheet-body').querySelector('.dday')).not.toBeNull();
+      expect($('sheet-body').querySelector(`[data-metric="${m}"]`).getAttribute('aria-expanded')).toBe('true');
+    }
+    click($('sheet-body').querySelector('[data-metric="note"]')); // second clic : referme
+    expect($('sheet-body').querySelector('.dday')).toBeNull();
 
     // discussion publique
     const form = body.querySelector('[data-chat]');
     form.querySelector('input').value = 'Super session ce matin !';
     form.dispatchEvent(new Event('submit', { cancelable: true }));
     await waitFor(() => $('sheet-body').textContent.includes('Super session ce matin !'), 'message publié');
+    expect($('sheet-body').querySelector('.msg .rk').textContent).toBe('Goutte');
     $('sheet-body').querySelector('[data-chat]').dispatchEvent(new Event('submit', { cancelable: true })); // vide : ignoré
 
     // photo (redimensionnée puis publiée, +10 points)
@@ -223,6 +242,9 @@ describe('Swellr — parcours utilisateur en mode local', () => {
   test('onglets Actus et Profil', async () => {
     click(document.querySelector('.tab[data-tab="actus"]'));
     expect($('actus-in').textContent).toMatch(/Conseillé pour toi aujourd'hui/);
+    expect($('actus-in').querySelector('.wpill').textContent).toMatch(/16°/);
+    expect($('actus-in').querySelector('.page-h .bdg')).toBeNull();
+    expect($('actus-fx').className).toBe('fx fx-clair');
     expect($('actus-in').textContent).toMatch(/Soutenir Surfrider/);
     const open = $('actus-in').querySelector('[data-open]');
     click(open);
@@ -230,6 +252,8 @@ describe('Swellr — parcours utilisateur en mode local', () => {
 
     click(document.querySelector('.tab[data-tab="profil"]'));
     expect($('profil-in').textContent).toMatch(/Maïa/);
+    expect($('profil-in').querySelector('.rank-banner').textContent).toMatch(/Goutte/);
+    expect($('profil-in').textContent).not.toMatch(/Intermédiaire|Débutant/);
     expect($('profil-in').querySelectorAll('[data-ph]').length).toBe(1);
     click($('profil-in').querySelector('[data-ph]'));
     click($('lb-close'));
@@ -243,7 +267,8 @@ describe('Swellr — parcours utilisateur en mode local', () => {
     $('e-lvl').value = '2';
     click($('e-save'));
     await waitFor(() => app.state.profile.name === 'Maïa B.', 'profil modifié');
-    expect(app.state.profile.points).toBe(1600);
+    expect(app.state.profile.surfLevel).toBe('confirme');
+    expect(app.state.profile.points).toBe(30); // inchangés : 1 photo + 1 questionnaire
     click($('p-edit'));
     click($('e-cancel'));
   }, 20000);
@@ -288,14 +313,22 @@ describe('Swellr — lien direct et services indisponibles', () => {
   test('un compte existant arrive directement sur le spot demandé dans l’adresse', async () => {
     localStorage.clear();
     localStorage.setItem('swellr:users', JSON.stringify({ u1: { uid: 'u1', name: 'Léo', points: 3200, geo: false } }));
+    localStorage.setItem('swellr-app:suggClosed', 'true');
     localStorage.setItem('swellr:currentUser', JSON.stringify({ uid: 'u1', name: 'Léo' }));
     localStorage.setItem('swellr-app:pos', JSON.stringify({ lat: 43.48, lon: -1.56 }));
     localStorage.setItem('swellr-app:live', JSON.stringify({ base: 'sat', clouds: false, rain: true }));
     network = fakeNetwork({ weatherDown: true, rainDown: true, noPlace: true });
     vi.stubGlobal('fetch', network);
-    const app = await bootApp('#Biarritz');
+    const app = await bootApp('?installer=1#Biarritz');
+    await sleep(0);
+    expect(toasts.join(' | ')).toMatch(/installer Swellr/i);
+    expect(visible('sugg')).toBe(false);
     await waitFor(() => visible('app'), 'appli ouverte sans écran de connexion');
     expect(app.state.profile.points).toBe(3200);
+    app.switchTab('profil');
+    expect($('profil-in').querySelector('.rank-banner').className).toMatch(/t5/); // Légende de l'océan
+    expect($('profil-in').textContent).toMatch(/Rang maximum/);
+    app.switchTab('carte');
     await waitFor(() => app.state.current && /biarritz/i.test(app.state.current.name), 'spot ouvert depuis le lien');
     await waitFor(() => /indisponible/.test($('w-place').textContent), 'météo indisponible');
     await waitFor(() => app.state.current.condError, 'conditions en erreur');
@@ -309,5 +342,26 @@ describe('Swellr — lien direct et services indisponibles', () => {
     app.switchTab('reglages');
     click($('s-out'));
     await waitFor(() => localStorage.getItem('swellr:currentUser') === null, 'déconnexion');
+  }, 20000);
+});
+
+describe('Swellr — ambiance météo de la page Actus', () => {
+  test.each([
+    [61, 'fx-pluie', 36],
+    [95, 'fx-orage', 36],
+    [3, 'fx-couvert', 0],
+  ])('code météo %i : %s', async (code, cls, drops) => {
+    localStorage.clear();
+    localStorage.setItem('swellr:users', JSON.stringify({ u1: { uid: 'u1', name: 'Léo', points: 80, surfLevel: 'debutant', geo: false } }));
+    localStorage.setItem('swellr:currentUser', JSON.stringify({ uid: 'u1', name: 'Léo' }));
+    vi.stubGlobal('fetch', fakeNetwork({ forecast: { code } }));
+    const app = await bootApp();
+    await waitFor(() => visible('app'), 'appli ouverte');
+    await waitFor(() => $('w-temp').textContent === '16°', 'météo du lieu');
+    app.switchTab('actus');
+    expect($('actus-fx').classList.contains(cls)).toBe(true);
+    expect($('actus-fx').querySelectorAll('i')).toHaveLength(drops);
+    app.switchTab('profil');
+    expect($('profil-in').querySelector('.rank-banner').className).toMatch(/t1/); // 80 points : Vaguelette
   }, 20000);
 });

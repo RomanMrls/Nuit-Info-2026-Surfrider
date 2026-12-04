@@ -90,8 +90,6 @@ a{color:var(--blue);text-decoration:none;font-weight:700}
 .sg b{display:block;font-size:13.5px;font-weight:900;line-height:1.2}
 .sg small{font-size:11.5px;color:var(--muted);font-weight:700}
 .sg.best{background:var(--orange);color:#fff}.sg.best small{color:#fff;opacity:.92}
-.legend{position:absolute;right:12px;bottom:16px;z-index:20;background:#fff;border-radius:14px;padding:9px 12px;display:grid;gap:5px;font-size:11.5px;font-weight:800;box-shadow:0 4px 12px rgba(0,40,80,.12)}
-.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px}
 .pin{display:grid;place-items:center;border-radius:50%;color:#fff;font-weight:900;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,30,60,.3);font-size:11px}
 .pin.best{background:var(--orange)}
 .pin.ok{background:var(--blue)}
@@ -301,13 +299,12 @@ details.box[open] summary{border-bottom:1px solid var(--line)}
   .view{bottom:0}
   .page-in{padding-bottom:110px}
   .sheet{bottom:96px}
-  .sugg{bottom:96px}.legend{bottom:96px}
+  .sugg,.sugg-open{bottom:96px}
   .toast{bottom:100px}
 }
 @media (max-width:560px){
   .wchip small{display:none}
   .wchip{min-width:0;padding:8px 10px}
-  .legend{display:none}
   .hero{height:104px}
 }
 
@@ -337,7 +334,7 @@ details.box summary > span:first-of-type{flex:1}
 .tide b{margin-left:4px}
 .qbtn.on{margin-top:16px}
 .qbtn > span{flex:1}
-.ph.add{display:flex;flex-direction:column;gap:4px}
+.ph.add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .ph .add-l{position:static;color:var(--blue);text-shadow:none;font-size:12px;text-align:center}
 .more-h{font-size:12px;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin:12px 0 4px}
 .more-h:first-child{margin-top:0}
@@ -376,3 +373,89 @@ details.box summary > span:first-of-type{flex:1}
 .ly-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 2px}
 .ly-row span{flex:1}.ly-row b{display:block;font-size:14px}.ly-row small{font-size:11.5px;color:var(--muted);font-weight:700}
 .ly-note{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.4}
+
+/* ===================== ajustements du 4 décembre ===================== */
+/* panneau « Conseillés pour toi » refermable */
+.sugg-r{display:flex;align-items:center;gap:8px}
+.sugg-x{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#eef3f7}
+.sugg-x:hover{background:#e1eaf1}
+.sugg-open{position:absolute;left:12px;bottom:58px;z-index:20;background:#fff;color:var(--blue);font-weight:900;font-size:13px;padding:10px 16px;border-radius:999px;box-shadow:0 6px 20px rgba(0,40,80,.16)}
+
+/* couches météo : douces, fondues dans la carte */
+.fc-layer{mix-blend-mode:multiply}
+.fc{padding:12px 14px;border-radius:18px}
+.fc-h b{font-size:14px}
+.fc-chips{gap:5px;margin-bottom:8px}
+.fchip{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:5px 10px;border:1.5px solid #dbe5ee;background:#fff}
+.fchip i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.fchip.on{background:var(--pale);border-color:var(--blue);color:var(--ink)}
+.fc-player .round{width:34px;height:34px}
+.fc-label{font-size:12.5px;margin-top:6px}
+.fc-legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.fc-legend span{display:inline-flex;align-items:center;gap:3px}
+.fc-legend i{margin:0 1px 0 0;border-radius:50%}
+.fc-ico{width:24px;height:24px;background:rgba(255,255,255,.85);box-shadow:0 1px 3px rgba(0,30,60,.2)}
+
+/* tuiles « Maintenant » cliquables et détail de la journée */
+button.tl{width:100%;font:inherit;color:inherit;cursor:pointer;border:2px solid transparent;transition:border-color .15s,transform .15s}
+button.tl:hover{transform:translateY(-1px)}
+button.tl.on{border-color:var(--blue);background:#fff}
+button.tl.score-tile.on{border-color:var(--orange)}
+.dday{margin-top:10px;background:var(--pale);border-radius:14px;padding:10px 10px 8px}
+.dday-h{font-size:12.5px;font-weight:900;margin:0 2px 8px;text-transform:none}
+.hstrip{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.hc{flex:none;min-width:58px;background:#fff;border-radius:12px;padding:7px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+.hc small{font-size:11px;color:var(--muted);font-weight:800}
+.hc b{font-size:14px;font-weight:900}
+.hc span{font-size:10.5px;color:var(--muted);font-weight:700;line-height:1.2}
+.hc.now{outline:2px solid var(--blue)}
+.hc .sc{display:inline-block;min-width:28px;border-radius:8px;color:#fff;padding:2px 4px}
+.hc.tide-x{min-width:96px}
+
+/* rang de contributeur : bannière de plus en plus marquée */
+.rank-banner{border-radius:18px;padding:13px 15px;background:var(--pale);color:var(--ink);position:relative;overflow:hidden}
+.rb-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+.rb-name{font-size:17px;font-weight:900;letter-spacing:-.2px}
+.rb-pts{font-size:12.5px;font-weight:800;opacity:.85}
+.rank-banner small{display:block;margin-top:7px;font-size:11.5px;font-weight:700;opacity:.8}
+.rank-banner .bar{background:rgba(255,255,255,.45)}
+.rank-banner.t1{background:linear-gradient(120deg,#d6ecfa,#9dceee)}
+.rank-banner.t2{background:linear-gradient(120deg,#0273be,#015a96);color:#fff}
+.rank-banner.t3{background:linear-gradient(120deg,#015a96,#0b2a42 60%,#0273be);color:#fff;box-shadow:0 8px 22px rgba(2,90,150,.35)}
+.rank-banner.t4{background:linear-gradient(120deg,#0b2a42,#1e293b 50%,#f07143);color:#fff;box-shadow:0 10px 26px rgba(240,113,67,.35)}
+.rank-banner.t5{background:linear-gradient(120deg,#0b2a42,#7c2d12 35%,#f07143 65%,#facc15);color:#fff;box-shadow:0 12px 30px rgba(250,204,21,.45)}
+.rank-banner.t4::after,.rank-banner.t5::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.28) 45%,transparent 60%);background-size:250% 100%;animation:shine 3.2s linear infinite;pointer-events:none}
+.rank-banner.t5 .rb-name::before{content:"★ "}
+@keyframes shine{from{background-position:120% 0}to{background-position:-130% 0}}
+.avatar.t0{border-color:var(--light)}
+.avatar.t1{border-color:#9dceee}
+.avatar.t2{border-color:var(--blue)}
+.avatar.t3{border-color:#015a96;box-shadow:0 0 0 4px rgba(2,115,190,.2)}
+.avatar.t4{border-color:var(--orange);box-shadow:0 0 0 4px rgba(240,113,67,.25)}
+.avatar.t5{border-color:#facc15;box-shadow:0 0 0 5px rgba(250,204,21,.35),0 0 18px rgba(240,113,67,.5)}
+.rk{display:inline-block;font-size:10px;font-weight:900;letter-spacing:.2px;padding:2px 7px;border-radius:999px;margin-right:6px;vertical-align:1px;background:#eef3f7;color:var(--muted)}
+.rk.t1{background:#d6ecfa;color:#015a96}
+.rk.t2{background:var(--blue);color:#fff}
+.rk.t3{background:linear-gradient(90deg,#015a96,#0b2a42);color:#fff}
+.rk.t4{background:linear-gradient(90deg,#0b2a42,#f07143);color:#fff}
+.rk.t5{background:linear-gradient(90deg,#f07143,#facc15);color:#0b2a42;box-shadow:0 0 8px rgba(250,204,21,.6)}
+.msg .av.t3{box-shadow:0 0 0 2px #015a96}
+.msg .av.t4{box-shadow:0 0 0 2px var(--orange)}
+.msg .av.t5{box-shadow:0 0 0 2px #facc15,0 0 8px rgba(250,204,21,.7)}
+
+/* Actus : météo en haut, reflets de lumière sur la page, gouttes s'il pleut */
+#v-actus{position:relative}
+.wpill{display:inline-flex;align-items:center;gap:7px;background:#fff;border-radius:999px;padding:6px 14px 6px 10px;box-shadow:0 4px 14px rgba(0,40,80,.12);font-weight:800}
+.wpill b{font-size:16px;font-weight:900}
+.wpill small{font-size:12px;color:var(--muted);font-weight:700}
+.fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+#v-actus .page-in{position:relative;z-index:1}
+.fx-clair{background:radial-gradient(60% 40% at 20% 10%,rgba(255,236,170,.35),transparent 70%),radial-gradient(40% 30% at 85% 30%,rgba(157,206,238,.35),transparent 70%);animation:reflets 9s ease-in-out infinite alternate}
+.fx-couvert{background:linear-gradient(180deg,rgba(148,163,184,.18),transparent 45%)}
+.fx-pluie,.fx-orage{background:linear-gradient(180deg,rgba(59,130,246,.12),transparent 50%)}
+.fx-orage{animation:eclair 7s infinite}
+.fx i{position:absolute;top:-30px;width:2px;height:18px;border-radius:2px;background:linear-gradient(180deg,transparent,rgba(37,99,235,.55));animation-name:goutte;animation-timing-function:linear;animation-iteration-count:infinite}
+@keyframes goutte{to{transform:translateY(110vh)}}
+@keyframes reflets{0%{background-position:0 0,0 0}100%{background-position:40px 20px,-30px 15px}}
+@keyframes eclair{0%,92%,100%{background-color:transparent}93%,95%{background-color:rgba(250,204,21,.12)}}
+@media (prefers-reduced-motion:reduce){.fx,.fx i,.rank-banner::after{animation:none!important}.fx i{display:none}}

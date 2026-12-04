@@ -6,6 +6,9 @@
 <meta name="theme-color" content="#0273be">
 <title>Swellr · l'appli</title>
 <link rel="icon" href="logo.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#0273be">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../meteo-surf/source/vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="app.css?v=20261204033242">
@@ -37,7 +40,7 @@
 <section class="screen hidden" id="onboard">
   <div class="screen-card">
     <h1>Quel est ton niveau ?</h1>
-    <p class="sub">On te propose des plages adaptées. Ton niveau évolue ensuite avec tes points.</p>
+    <p class="sub">Il reste privé : il sert seulement à te proposer des plages adaptées. Ce qui s'affiche sur ton profil, c'est ton rang de contributeur.</p>
     <div class="levels" id="lvl-pick"></div>
     <button class="btn btn-orange btn-block" id="btn-onboard">C'est parti</button>
     <p class="note">Swellr va te demander ta position pour trouver les spots autour de toi. Jamais de suivi. Tu peux refuser : tu choisiras ta plage à la main.</p>
@@ -82,19 +85,15 @@
       <div class="fc-legend" id="fc-legend"></div>
     </div>
 
+    <button class="sugg-open hidden" id="sugg-open">Conseillés pour toi</button>
     <div class="sugg" id="sugg">
-      <div class="sugg-h"><span id="sugg-title">Conseillés pour toi</span><span id="sugg-state"></span></div>
+      <div class="sugg-h"><span id="sugg-title">Conseillés pour toi</span><span class="sugg-r"><span id="sugg-state"></span><button class="sugg-x" id="sugg-close" aria-label="Fermer les suggestions"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5b7488" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>
       <div class="sugg-row" id="sugg-row"></div>
-    </div>
-    <div class="legend">
-      <span><i style="background:#f07143"></i>Le meilleur pour toi</span>
-      <span><i style="background:#0273be"></i>Adapté à ton niveau</span>
-      <span><i style="background:#fff;border:2px solid #8aa3b6"></i>Autres spots (zoome)</span>
     </div>
   </section>
 
   <!-- ACTUS -->
-  <section class="view page hidden" id="v-actus"><div class="page-in" id="actus-in"></div></section>
+  <section class="view page hidden" id="v-actus"><div class="fx" id="actus-fx" aria-hidden="true"></div><div class="page-in" id="actus-in"></div></section>
 
   <!-- PROFIL -->
   <section class="view page hidden" id="v-profil"><div class="page-in" id="profil-in"></div></section>

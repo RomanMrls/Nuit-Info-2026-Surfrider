@@ -87,8 +87,8 @@
     },
     async listUserPhotos() { return lget('uphotos:' + this._user.uid, []); },
     async listMessages(spotId, limit = 30) { return lget('sp:' + spotKey(spotId) + ':messages', []).slice(0, limit); },
-    async addMessage(spotId, text) {
-      const d = { id: uid4(), uid: this._user.uid, userName: this._user.name, text: String(text).slice(0, 300), createdAt: now() };
+    async addMessage(spotId, text, points = 0) {
+      const d = { id: uid4(), uid: this._user.uid, userName: this._user.name, userPoints: Number(points) || 0, text: String(text).slice(0, 300), createdAt: now() };
       const k = 'sp:' + spotKey(spotId) + ':messages'; const l = lget(k, []); l.unshift(d); lset(k, l.slice(0, 100));
       return d;
     },
@@ -159,7 +159,7 @@
     },
     async listUserPhotos() { const q = await this._u().collection('photos').orderBy('createdAt', 'desc').limit(60).get(); return q.docs.map((d) => Object.assign({ id: d.id }, d.data())); },
     async listMessages(spotId, limit = 30) { const q = await this._sp(spotId).collection('messages').orderBy('createdAt', 'desc').limit(limit).get(); return q.docs.map((d) => Object.assign({ id: d.id }, d.data())); },
-    async addMessage(spotId, text) { const d = { uid: this._user.uid, userName: this._user.name, text: String(text).slice(0, 300), createdAt: now() }; const r = await this._sp(spotId).collection('messages').add(d); return Object.assign({ id: r.id }, d); },
+    async addMessage(spotId, text, points = 0) { const d = { uid: this._user.uid, userName: this._user.name, userPoints: Number(points) || 0, text: String(text).slice(0, 300), createdAt: now() }; const r = await this._sp(spotId).collection('messages').add(d); return Object.assign({ id: r.id }, d); },
     async getRating(spotId) { const s = await this._sp(spotId).get(); const d = s.exists ? s.data() : {}; return { sum: d.ratingSum || 0, count: d.ratingCount || 0 }; },
     async rateSpot(spotId, stars) { await this._sp(spotId).set({ ratingSum: this.FV.increment(stars), ratingCount: this.FV.increment(1) }, { merge: true }); },
     async exportAll() {
