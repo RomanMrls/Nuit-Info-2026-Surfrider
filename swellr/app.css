@@ -444,11 +444,10 @@ button.tl.score-tile.on{border-color:var(--orange)}
 .msg .av.t5{box-shadow:0 0 0 2px #facc15,0 0 8px rgba(250,204,21,.7)}
 
 /* Actus : météo en haut, reflets de lumière sur la page, gouttes s'il pleut */
-#v-actus{position:relative}
 .wpill{display:inline-flex;align-items:center;gap:7px;background:#fff;border-radius:999px;padding:6px 14px 6px 10px;box-shadow:0 4px 14px rgba(0,40,80,.12);font-weight:800}
 .wpill b{font-size:16px;font-weight:900}
 .wpill small{font-size:12px;color:var(--muted);font-weight:700}
-.fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.fx{position:fixed;left:0;right:0;top:0;bottom:var(--tab);pointer-events:none;overflow:hidden;z-index:0}
 #v-actus .page-in{position:relative;z-index:1}
 .fx-clair{background:radial-gradient(60% 40% at 20% 10%,rgba(255,236,170,.35),transparent 70%),radial-gradient(40% 30% at 85% 30%,rgba(157,206,238,.35),transparent 70%);animation:reflets 9s ease-in-out infinite alternate}
 .fx-couvert{background:linear-gradient(180deg,rgba(148,163,184,.18),transparent 45%)}
@@ -491,3 +490,21 @@ button.tl.score-tile.on{border-color:var(--orange)}
 .uprof h2{font-size:22px;font-weight:900;margin-bottom:4px}
 .gbadges{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .gbadge{font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;background:#e8f7ef;color:#1f7a54}
+
+/* Actus : la page défile (la vue reste en position absolue), grandes images, plus de bleu clair */
+#v-actus{background:linear-gradient(180deg,var(--pale) 0,#f1f8fd 420px,#f6fafd 100%)}
+#actus-in .sec-h span{color:var(--blue-dark)}
+#actus-in .news{flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;border:1px solid #d6eaf8;border-radius:20px;margin-bottom:14px;box-shadow:0 6px 18px rgba(2,115,190,.08);transition:transform .15s,box-shadow .15s}
+#actus-in .news:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(2,115,190,.16)}
+#actus-in .news .nimg{width:100%;height:auto;aspect-ratio:16/9;border-radius:0}
+#actus-in .news > div:last-child{padding:12px 16px 16px;background:linear-gradient(180deg,#fff,#f3f9fe)}
+#actus-in .news b{font-size:17px;margin:8px 0 6px}
+#actus-in .ntag{display:inline-block;background:var(--pale);color:var(--blue);border:1px solid #cfe6f7;border-radius:999px;padding:3px 10px}
+#actus-in .news.don > div:last-child{background:none}
+@media (min-width:640px){
+  #actus-in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}
+  #actus-in > :not(.news){grid-column:1/-1}
+}
+@media (min-width:900px){.fx{bottom:0}}
+#actus-in .news .nimg:not([style*="url("]):not([style*="f07143"]){background-color:#cfe7f7!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='60' viewBox='0 0 160 60'%3E%3Cpath d='M0 30c20-14 40-14 60 0s40 14 60 0 30-10 40-6' fill='none' stroke='%23ffffff' stroke-opacity='.7' stroke-width='3'/%3E%3Cpath d='M0 48c20-12 40-12 60 0s40 12 60 0 30-9 40-5' fill='none' stroke='%239dceee' stroke-width='3'/%3E%3C/svg%3E"),linear-gradient(160deg,#e8f4fc,#9dceee);background-size:160px 60px,cover;background-repeat:repeat,no-repeat}
+#actus-in .news.don .nimg{aspect-ratio:16/6}
