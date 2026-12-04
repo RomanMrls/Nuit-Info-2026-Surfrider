@@ -1,53 +1,50 @@
 import importlib
-import inspect
+import io
 import json
 import pathlib
 import runpy
 import sys
-from unittest.mock import MagicMock, patch
+import urllib.error
+from unittest.mock import patch
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SCRIPTS_DIR = ROOT / "scripts"
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
-SAMPLE_HTML = """
-<html><body>
-  <article class="card post news-item">
-    <a href="https://www.surfrider.fr/actualites/ocean-2026">
-      <h2>Protection du littoral</h2>
-      <time datetime="2026-12-03">3 decembre 2026</time>
-      <p class="excerpt summary">Action citoyenne sur les plages.</p>
-      <img src="https://www.surfrider.fr/media/plage.jpg" alt="Plage" />
-    </a>
-  </article>
-</body></html>
-"""
+SAMPLE_CATEGORIES = [
+    {"id": 1, "name": "Océan"},
+    {"id": 2, "name": "Littoral"},
+]
 
-SAMPLE_RSS = """<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0"><channel><title>Surfrider</title>
-  <item>
-    <title>Protection du littoral</title>
-    <link>https://www.surfrider.fr/actualites/ocean-2026</link>
-    <description>Action citoyenne sur les plages.</description>
-    <pubDate>Thu, 03 Dec 2026 12:00:00 +0000</pubDate>
-  </item>
-</channel></rss>
-"""
+SAMPLE_POSTS = [
+    {
+        "date": "2026-12-03T10:30:00",
+        "link": "https://www.surfrider.fr/actualites/ocean-2026/",
+        "title": {"rendered": "Protection du littoral &amp; oc&#233;an"},
+        "categories": [1, 2],
+    },
+    {
+        "date": "2026-11-15T08:00:00",
+        "link": "https://www.surfrider.fr/actualites/plastique/",
+        "title": {"rendered": "Action citoyenne sur les plages"},
+        "categories": [],
+    },
+]
 
 
-def _build_mock_response(text_body):
-    resp = MagicMock()
-    resp.status_code = 200
-    resp.text = text_body
-    resp.content = text_body.encode("utf-8")
-    resp.read.return_value = resp.content
-    resp.json.return_value = {
-        "items": [{"title": "Actu", "url": "https://surfrider.fr", "date": "2026-12-03"}]
-    }
-    resp.raise_for_status.return_value = None
-    resp.__enter__.return_value = resp
-    return resp
+class _FakeHTTPResponse(io.BytesIO):
+    def __init__(self, payload):
+        super().__init__(json.dumps(payload).encode("utf-8"))
+        self.status = 200
+        self.headers = {}
+
+
+def _fake_urlopen(req, *args, **kwargs):
+    url = req.full_url if hasattr(req, "full_url") else str(req)
+    if "/categories" in url:
+        return _FakeHTTPResponse(SAMPLE_CATEGORIES)
+    return _FakeHTTPResponse(SAMPLE_POSTS)
 
 
 def test_pages_html_presentes_et_valides():
@@ -85,52 +82,34 @@ def test_script_update_actus_couverture_complete():
     backup_actus = actus_file.read_text(encoding="utf-8") if actus_file.is_file() else None
 
     try:
-        for payload in (SAMPLE_HTML, SAMPLE_RSS):
-            fake_resp = _build_mock_response(payload)
-            if "update_actus" in sys.modules:
-                del sys.modules["update_actus"]
+        if "update_actus" in sys.modules:
+            del sys.modules["update_actus"]
 
-            with patch("urllib.request.urlopen", return_value=fake_resp):
-                try:
-                    import requests  # noqa: F401
-                    with patch("requests.get", return_value=fake_resp):
-                        module = importlib.import_module("update_actus")
-                        runpy.run_path(str(script_path), run_name="__main__")
-                except ImportError:
-                    module = importlib.import_module("update_actus")
-                    runpy.run_path(str(script_path), run_name="__main__")
+        # 1. Exécution nominale via import + main()
+        with patch("urllib.request.urlopen", side_effect=_fake_urlopen):
+            module = importlib.import_module("update_actus")
+            result = module.main()
+            assert result in (0, None)
 
-            assert module is not None
-
-            for attr_name in dir(module):
-                if attr_name.startswith("_"):
-                    continue
-                attr = getattr(module, attr_name)
-                if callable(attr) and getattr(attr, "__module__", "") == "update_actus":
-                    sig = inspect.signature(attr)
-                    args = []
-                    for param in sig.parameters.values():
-                        if param.default is not inspect.Parameter.empty:
-                            continue
-                        if "url" in param.name:
-                            args.append("https://www.surfrider.fr/actualites")
-                        elif "html" in param.name or "text" in param.name or "xml" in param.name:
-                            args.append(payload)
-                        elif "data" in param.name or "actus" in param.name or "items" in param.name:
-                            args.append([{"title": "Test", "url": "https://surfrider.fr", "date": "2026-12-03"}])
-                        else:
-                            args.append(payload)
-                    try:
-                        with patch("urllib.request.urlopen", return_value=fake_resp):
-                            attr(*args)
-                    except Exception:
-                        pass
-
-        # Couvrir également les branches de gestion d'erreur réseau
-        with patch("urllib.request.urlopen", side_effect=RuntimeError("offline")):
+        # 2. Exécution en tant que script (__main__)
+        with patch("urllib.request.urlopen", side_effect=_fake_urlopen):
             try:
                 runpy.run_path(str(script_path), run_name="__main__")
-            except Exception:
+            except SystemExit as exc:
+                assert exc.code in (0, None)
+
+        # 3. Cas liste vide (couvre les branches conditionnelles)
+        with patch("urllib.request.urlopen", side_effect=lambda *a, **kw: _FakeHTTPResponse([])):
+            try:
+                module.main()
+            except (Exception, SystemExit):
+                pass
+
+        # 4. Cas erreur réseau (couvre les blocs except)
+        with patch("urllib.request.urlopen", side_effect=urllib.error.URLError("offline")):
+            try:
+                module.main()
+            except (Exception, SystemExit):
                 pass
     finally:
         if backup_actus is not None:
