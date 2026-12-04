@@ -269,11 +269,11 @@
     // ---------------------------------------------------------------- carte
     const map = L.map('map', { worldCopyJump: true }).setView([30, 0], 2);
     // Fonds de carte sans clé (Esri + OpenStreetMap). CARTO demande désormais une clé : retiré.
-    const extraAttr = ' | Météo : <a href="https://open-meteo.com" target="_blank">Open-Meteo.com</a> (CC BY 4.0) | Spots &copy; OpenStreetMap | Méduses : iNaturalist';
+    const extraAttr = ' | Météo : <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0) | Spots &copy; OpenStreetMap | Méduses : iNaturalist';
     const baseLayers = {
-      'Plan': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Powered by <a href="https://www.esri.com" target="_blank">Esri</a> | Esri, HERE, Garmin, USGS, METI, OpenStreetMap, GIS User Community' + extraAttr }),
-      'Satellite': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Powered by <a href="https://www.esri.com" target="_blank">Esri</a> | Esri, Maxar, Earthstar Geographics, GIS User Community' + extraAttr }),
-      'OpenStreetMap': L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>' + extraAttr }),
+      'Plan': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Powered by <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a> | Esri, HERE, Garmin, USGS, METI, OpenStreetMap, GIS User Community' + extraAttr }),
+      'Satellite': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Powered by <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a> | Esri, Maxar, Earthstar Geographics, GIS User Community' + extraAttr }),
+      'OpenStreetMap': L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' + extraAttr }),
     };
     baseLayers['Plan'].addTo(map);
     L.control.layers(baseLayers, null, { position: 'topright' }).addTo(map);
@@ -373,7 +373,7 @@
         if (fcOverlays[key]) { map.removeLayer(fcOverlays[key]); delete fcOverlays[key]; }
         if (!on) continue;
         const url = drawOverlay(key, h);
-        if (url) fcOverlays[key] = L.imageOverlay(url, fcData.bounds, { opacity: op, zIndex: 300, attribution: 'Prévisions : <a href="https://open-meteo.com" target="_blank">Open-Meteo</a>' }).addTo(map);
+        if (url) fcOverlays[key] = L.imageOverlay(url, fcData.bounds, { opacity: op, zIndex: 300, attribution: 'Prévisions : <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>' }).addTo(map);
       }
       fcArrows.clearLayers();
       if (fcState.on.clouds || fcState.on.rain || fcState.on.storms) {
@@ -544,9 +544,9 @@
       if (cfg.kind === 'radar') {
         const f = rainFor(frames[frameIdx]);
         if (!f) return null;
-        return L.tileLayer(`${rainHost}${f.path}/256/{z}/{x}/{y}/2/1_1.png`, { opacity: op, maxNativeZoom: 7, maxZoom: 19, zIndex: 410, attribution: '<a href="https://www.rainviewer.com" target="_blank">Weather data by RainViewer</a>' });
+        return L.tileLayer(`${rainHost}${f.path}/256/{z}/{x}/{y}/2/1_1.png`, { opacity: op, maxNativeZoom: 7, maxZoom: 19, zIndex: 410, attribution: '<a href="https://www.rainviewer.com" target="_blank" rel="noopener">Weather data by RainViewer</a>' });
       }
-      return new KeyedWMS({ layer: cfg.layer, mode: cfg.mode, time: timeFor(cfg.layer, frames[frameIdx]), opacity: op, zIndex: key === 'lightning' ? 430 : key === 'storms' ? 420 : 400, maxZoom: 19, attribution: 'Satellites © <a href="https://view.eumetsat.int" target="_blank">EUMETSAT</a>' });
+      return new KeyedWMS({ layer: cfg.layer, mode: cfg.mode, time: timeFor(cfg.layer, frames[frameIdx]), opacity: op, zIndex: key === 'lightning' ? 430 : key === 'storms' ? 420 : 400, maxZoom: 19, attribution: 'Satellites © <a href="https://view.eumetsat.int" target="_blank" rel="noopener">EUMETSAT</a>' });
     }
     async function setLive(key, on) {
       liveState.on[key] = on; store.set('live', liveState);

@@ -176,7 +176,7 @@
   function initMap() {
     const last = store.get('view', null);
     map = L.map('map', { zoomControl: false, worldCopyJump: true, attributionControl: true }).setView(last ? [last.lat, last.lon] : [44.6, -1.6], last ? last.z : 7);
-    const attr = 'Powered by <a href="https://www.esri.com" target="_blank">Esri</a> · Météo <a href="https://open-meteo.com" target="_blank">Open-Meteo</a> · Spots © OpenStreetMap';
+    const attr = 'Powered by <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a> · Météo <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> · Spots © OpenStreetMap';
     layerPlan = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: attr }).addTo(map);
     layerSat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: attr });
     gOthers = L.layerGroup().addTo(map);
@@ -455,7 +455,7 @@
   function setLiveClouds(on) {
     liveState.clouds = on; store.set('live', liveState);
     if (liveCloudLayer) { map.removeLayer(liveCloudLayer); liveCloudLayer = null; }
-    if (on) liveCloudLayer = new SatClouds({ opacity: 0.85, zIndex: 400, maxZoom: 19, attribution: 'Nuages © <a href="https://view.eumetsat.int" target="_blank">EUMETSAT</a>' }).addTo(map);
+    if (on) liveCloudLayer = new SatClouds({ opacity: 0.85, zIndex: 400, maxZoom: 19, attribution: 'Nuages © <a href="https://view.eumetsat.int" target="_blank" rel="noopener">EUMETSAT</a>' }).addTo(map);
   }
   async function setLiveRain(on) {
     liveState.rain = on; store.set('live', liveState);
@@ -464,7 +464,7 @@
     try {
       const j = await (await fetch('https://api.rainviewer.com/public/weather-maps.json')).json();
       const f = j.radar && j.radar.past && j.radar.past[j.radar.past.length - 1];
-      if (f && liveState.rain) liveRainLayer = L.tileLayer(`${j.host}${f.path}/256/{z}/{x}/{y}/2/1_1.png`, { opacity: 0.8, maxNativeZoom: 7, maxZoom: 19, zIndex: 410, attribution: '<a href="https://www.rainviewer.com" target="_blank">Weather data by RainViewer</a>' }).addTo(map);
+      if (f && liveState.rain) liveRainLayer = L.tileLayer(`${j.host}${f.path}/256/{z}/{x}/{y}/2/1_1.png`, { opacity: 0.8, maxNativeZoom: 7, maxZoom: 19, zIndex: 410, attribution: '<a href="https://www.rainviewer.com" target="_blank" rel="noopener">Weather data by RainViewer</a>' }).addTo(map);
     } catch (e) { toast('Radar de pluie indisponible pour le moment'); }
   }
   function renderLayersMenu() {
@@ -897,7 +897,7 @@
     h += `<div class="sgroup don" style="margin-top:14px">${row('s-don', 'heart', 'Faire un don à Surfrider', 'donate.surfrider.eu', '', '#d95c30')}</div>`;
     h += `<div class="sgroup" style="margin-top:14px">${row('s-rgpd', 'shield', 'Infos RGPD')}${row('s-export', 'dl', 'Exporter mes données')}</div>`;
     h += `<div class="sgroup" style="margin-top:14px">${row('s-out', 'out', 'Se déconnecter')}${row('s-del', 'trash', 'Supprimer mon profil', '', '', '#d94b2b')}</div>`;
-    h += `<p class="src">Swellr · ${DB.mode === 'firebase' ? 'compte Google' : 'mode local : tes données restent dans ce navigateur'} · <a href="../index.html#mentions" target="_blank">Mentions légales</a></p>`;
+    h += `<p class="src">Swellr · ${DB.mode === 'firebase' ? 'compte Google' : 'mode local : tes données restent dans ce navigateur'} · <a href="../index.html#mentions" target="_blank" rel="noopener">Mentions légales</a></p>`;
     $('reglages-in').innerHTML = h;
     $('s-back').onclick = () => switchTab('profil');
     $('s-edit').onclick = editProfile;
