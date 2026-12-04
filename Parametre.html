@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="only light">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F4EFE7">
+  <title>Paramètres – Swellr</title>
+  <link rel="stylesheet" href="Parametre.css">
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <a class="logo" href="index.html" aria-label="Swellr, accueil">SWELLR<i></i></a>
+      <nav aria-label="Navigation principale">
+        <a href="index.html#spots">Les spots</a>
+        <a href="index.html#vie-privee">Vie privée</a>
+        <a href="Parametre.html" aria-current="page">Paramètres</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p class="eyebrow">Ton espace Swellr</p>
+    <h1>À ta façon.</h1>
+    <p class="intro">Choisis ce que tu partages et comment tu surfes. Tes préférences sont enregistrées pour retrouver ton espace sur cet appareil.</p>
+
+    <div class="layout">
+      <aside class="rail" aria-label="Sections des paramètres">
+        <p class="rail-label">Mon compte</p>
+        <a href="#profil" aria-current="page">Profil & niveau</a>
+        <a href="#confidentialite">Confidentialité</a>
+        <a href="#donnees">Mes données</a>
+        <p class="rail-note">Tes choix peuvent être modifiés à tout moment.</p>
+      </aside>
+
+      <div class="content">
+        <form id="settings-form">
+          <section class="card" id="profil" aria-labelledby="profile-title">
+            <div class="card-head">
+              <div>
+                <h2 id="profile-title">Profil & niveau</h2>
+                <p>Pour te proposer des spots qui te correspondent.</p>
+              </div>
+              <span class="badge">Ton profil</span>
+            </div>
+            <div class="field">
+              <label for="display-name">Ton prénom</label>
+              <input id="display-name" name="displayName" type="text" maxlength="60" autocomplete="given-name" required>
+              <p class="hint">Ce prénom reste sur ton profil Swellr.</p>
+            </div>
+            <fieldset>
+              <legend>Ton niveau de surf</legend>
+              <div class="levels">
+                <label class="level"><input type="radio" name="surfingLevel" value="beginner"><span>Débutant</span></label>
+                <label class="level"><input type="radio" name="surfingLevel" value="intermediate"><span>Intermédiaire</span></label>
+                <label class="level"><input type="radio" name="surfingLevel" value="advanced"><span>Avancé</span></label>
+              </div>
+            </fieldset>
+          </section>
+
+          <section class="card" id="confidentialite" aria-labelledby="privacy-title">
+            <div class="card-head">
+              <div>
+                <h2 id="privacy-title">Confidentialité</h2>
+                <p>Tu gardes le contrôle sur tes données et ta localisation.</p>
+              </div>
+            </div>
+            <div class="pref">
+              <div>
+                <b>Localisation ponctuelle</b>
+                <p>Autoriser une position au moment de chercher un spot. Aucun suivi en arrière-plan.</p>
+              </div>
+              <label class="toggle">
+                <input id="location-enabled" type="checkbox" name="locationEnabled" aria-label="Autoriser la localisation ponctuelle">
+                <span class="track" aria-hidden="true"></span>
+              </label>
+            </div>
+            <div class="pref">
+              <div>
+                <b>Partager mes observations anonymement</b>
+                <p>Aider Surfrider à mieux suivre l’état du littoral. Tes réponses ne sont pas liées à ton nom.</p>
+              </div>
+              <label class="toggle">
+                <input id="reports-enabled" type="checkbox" name="reportsEnabled" aria-label="Partager les observations anonymement">
+                <span class="track" aria-hidden="true"></span>
+              </label>
+            </div>
+            <div class="privacy-callout">
+              <span aria-hidden="true">●</span>
+              <span><strong>Pas de suivi GPS.</strong> La position sert uniquement à trouver un spot autour de toi. Tu peux aussi choisir ta plage manuellement.</span>
+            </div>
+          </section>
+
+          <div class="actions">
+            <button class="btn" id="save-button" type="submit">Enregistrer mes réglages</button>
+            <p class="status" id="save-status" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+
+        <section class="card data-card" id="donnees" aria-labelledby="data-title">
+          <div class="card-head">
+            <div>
+              <h2 id="data-title">Mes données</h2>
+              <p>Tu peux récupérer ou effacer les préférences enregistrées pour cet appareil.</p>
+            </div>
+          </div>
+          <div class="data-actions">
+            <button class="secondary" id="export-button" type="button">Télécharger mes données</button>
+            <button class="secondary danger" id="delete-button" type="button">Effacer mes données</button>
+          </div>
+          <p class="status" id="data-status" role="status" aria-live="polite"></p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer><div class="wrap">Swellr · Tes préférences sont enregistrées pour cet appareil.</div></footer>
+
+  <script src="Parametre.js" defer></script>
+</body>
+</html>
