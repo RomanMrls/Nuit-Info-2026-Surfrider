@@ -1,0 +1,15 @@
+{
+  "name": "swellr",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Swellr — Surfer, progresser, protéger. Appli web Surfrider : spots, conditions de surf et contributions citoyennes.",
+  "type": "commonjs",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "5.1.2",
+    "jsdom": "31.0.1",
+    "vitest": "5.1.2"
+  }
+}

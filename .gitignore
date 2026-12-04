@@ -7,3 +7,5 @@ coverage-artifacts/
 # Pages Météo Surf assemblées (générées par meteo-surf/source/assembler.py)
 meteo-surf/index.html
 OUVRIR-METEO-SURF.html
+node_modules/
+coverage/
