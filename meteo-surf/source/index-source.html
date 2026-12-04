@@ -208,9 +208,9 @@
   <header>
     <h1>🏄 Météo Surf — Monde</h1>
     <div class="controls">
-      <input id="search" list="spot-names" placeholder="Spot ou lieu (ex. Bali, Nazaré)… puis Entrée" />
+      <input id="search" list="spot-names" aria-label="Rechercher un spot ou un lieu" placeholder="Spot ou lieu (ex. Bali, Nazaré)… puis Entrée" />
       <datalist id="spot-names"></datalist>
-      <select id="zone"><option value="">🌍 Monde entier</option></select>
+      <select id="zone" aria-label="Zone géographique"><option value="">🌍 Monde entier</option></select>
       <button id="find" type="button" title="Cherche les spots de surf OpenStreetMap dans la partie de carte affichée">🔎 Spots dans cette zone</button>
       <label class="chk"><input type="checkbox" id="beaches" checked /> + plages</label>
       <button type="button" id="ftoggle">Filtres ▾</button>
