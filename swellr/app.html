@@ -22,15 +22,15 @@
     <div class="screen-card">
       <img src="logo.png" alt="Logo Surfrider Foundation">
       <h1 style="margin-bottom:22px">Swellr</h1>
+      <label class="rgpd-check"><input type="checkbox" id="rgpd-ok"><span>J'ai lu et j'accepte la <button type="button" class="lk" id="rgpd-read">politique de confidentialité</button> (RGPD) et les <a href="../index.html#mentions" target="_blank" rel="noopener">conditions d'utilisation</a>.</span></label>
       <div id="login-google" class="hidden">
-        <button class="gbtn" id="btn-google"><span class="gmark">G</span>Continuer avec Google</button>
+        <button class="gbtn" id="btn-google" disabled><span class="gmark">G</span>Continuer avec Google</button>
       </div>
       <form id="login-local" class="hidden">
         <label class="field"><span>Ton prénom ou pseudo</span><input id="login-name" maxlength="30" autocomplete="nickname" required placeholder="ex. Maïa"></label>
-        <button class="gbtn" type="submit"><span class="gmark">G</span>Continuer</button>
+        <button class="gbtn" type="submit" id="btn-local" disabled><span class="gmark">G</span>Continuer</button>
         <p class="note" id="local-note">Mode local : ton compte reste dans ce navigateur. La connexion Google s'activera quand la base Firebase sera branchée.</p>
       </form>
-      <p class="legal-l">En continuant, tu acceptes les <a href="../index.html#mentions" target="_blank" rel="noopener">conditions d'utilisation</a>.</p>
     </div>
     <div class="motto">Surfer <i>·</i> Progresser <i>·</i> Protéger</div>
   </div>

@@ -15,6 +15,17 @@ service cloud.firestore {
       }
     }
 
+    // Profil public : prénom, rang et compteurs de contribution, plus une copie de ses photos publiques.
+    // Lisible par tous, modifiable et supprimable par son propriétaire uniquement.
+    match /profiles/{uid} {
+      allow read: if true;
+      allow write: if isMe(uid);
+      match /photos/{id} {
+        allow read: if true;
+        allow write: if isMe(uid);
+      }
+    }
+
     // Spots : note moyenne lisible par tous, modifiable seulement en ajoutant une note de 1 à 5
     match /spots/{spot} {
       allow read: if true;

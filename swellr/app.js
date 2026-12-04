@@ -37,6 +37,23 @@
   ];
   const rankIdx = (points) => { let i = 0; RANKS.forEach((r, j) => { if ((points || 0) >= r.min) i = j; }); return i; };
   const rankTag = (points) => { const i = rankIdx(points); return `<span class="rk t${i}">${esc(RANKS[i].label)}</span>`; };
+  // objectifs : des points bonus quand on contribue régulièrement
+  const GOALS = [
+    { id: 'avis-1', label: 'Premier avis', desc: 'Envoie ton premier questionnaire', stat: 'reports', target: 1, pts: 10 },
+    { id: 'avis-10', label: 'Sentinelle de la côte', desc: 'Donne ton avis sur 10 spots différents', stat: 'spotsReviewed', target: 10, pts: 100 },
+    { id: 'photo-1', label: 'Premier cliché', desc: 'Publie une photo sur un spot', stat: 'photos', target: 1, pts: 10 },
+    { id: 'photo-5', label: 'Reporter des vagues', desc: 'Publie 5 photos', stat: 'photos', target: 5, pts: 50 },
+    { id: 'msg-10', label: 'Voix du line-up', desc: 'Écris 10 messages dans les discussions', stat: 'messages', target: 10, pts: 40 },
+    { id: 'spots-20', label: 'Explorateur', desc: 'Consulte 20 fiches de spots', stat: 'spotsViewed', target: 20, pts: 30 },
+    { id: 'avis-30', label: "Gardien de l'océan", desc: 'Envoie 30 questionnaires', stat: 'reports', target: 30, pts: 300 },
+  ];
+  const goalStat = (p, stat) => ({
+    reports: p.reportsCount || 0,
+    spotsReviewed: (p.spotsReviewed || []).length,
+    photos: p.photosCount || 0,
+    messages: p.messagesCount || 0,
+    spotsViewed: (p.spotsViewed || []).length,
+  })[stat];
   const spotLevelIdx = (spot) => { const k = spot.assess && spot.assess.difficulty && spot.assess.difficulty.level; const i = LEVELS.findIndex((l) => l.key === k); return i; };
 
   // ------------------------------------------------------------------ état
@@ -580,6 +597,7 @@
     if (!spot.observations && !spot.obsError) jobs.push(R.fetchJellyObservations(spot.lat, spot.lon, 30).then((o) => { spot.observations = o; spot.assess = R.assessSpot(spot, spot.marine, spot.external, spot.observations); }).catch((e) => { spot.obsError = e.message; }).then(() => { if (state.current === spot) renderSheet(spot); }));
     if (!spot.parkings && !spot.parkError) jobs.push(S.findParkings(spot.lat, spot.lon).then((p) => { spot.parkings = p; }).catch((e) => { spot.parkError = e.message; }).then(() => { if (state.current === spot) renderSheet(spot); }));
     jobs.push(loadCommunity(spot).then(() => { if (state.current === spot) renderSheet(spot); }));
+    if (state.profile && !(state.profile.spotsViewed || []).includes(spot.id)) jobs.push(bump({ spotsViewed: addUnique(state.profile.spotsViewed, spot.id) }).catch(() => {}));
     await Promise.all(jobs);
   }
   function closeSheet() { $('sheet').classList.add('closed'); document.body.classList.remove('sheet-open'); state.current = null; history.replaceState(null, '', location.pathname); }
@@ -695,7 +713,7 @@
 
     // 8. discussion
     h += `<div class="sec"><div class="sec-h"><span>Discussion</span><small>publique</small></div><div class="msgs">`;
-    h += com.msgs.length ? com.msgs.slice(0, 12).map((m) => `<div class="msg"><span class="av t${rankIdx(m.userPoints)}">${esc(initials(m.userName))}</span><p><b>${esc(m.userName)}</b>${rankTag(m.userPoints)}${esc(m.text)} <span>· ${ago(m.createdAt)}</span></p></div>`).join('') : '<div class="empty">Personne n\'a encore écrit ici. Dis comment c\'est à l\'eau !</div>';
+    h += com.msgs.length ? com.msgs.slice(0, 12).map((m) => `<div class="msg"><button class="av t${rankIdx(m.userPoints)}" data-user="${esc(m.uid)}" data-uname="${esc(m.userName)}" aria-label="Voir le profil de ${esc(m.userName)}">${esc(initials(m.userName))}</button><p><button class="uname" data-user="${esc(m.uid)}" data-uname="${esc(m.userName)}">${esc(m.userName)}</button>${rankTag(m.userPoints)}${esc(m.text)} <span>· ${ago(m.createdAt)}</span></p></div>`).join('') : '<div class="empty">Personne n\'a encore écrit ici. Dis comment c\'est à l\'eau !</div>';
     h += `</div><form class="chat-in" data-chat><input maxlength="300" placeholder="Comment c'est à l'eau ?" aria-label="Message"><button class="btn btn-blue" style="padding:10px 16px">Envoyer</button></form></div>`;
 
     // 9. tout le reste, regroupé
@@ -721,11 +739,12 @@
     const q = body.querySelector('[data-act="quiz"]'); if (q) q.onclick = () => openQuiz(spot);
     body.querySelectorAll('[data-photo]').forEach((inp) => (inp.onchange = (e) => uploadPhoto(spot, e.target.files[0])));
     body.querySelectorAll('[data-photo-id]').forEach((b) => (b.onclick = () => viewPhoto(com.photos.find((p) => p.id === b.dataset.photoId), spot)));
+    body.querySelectorAll('[data-user]').forEach((b) => (b.onclick = () => viewUser(b.dataset.user, b.dataset.uname)));
     const form = body.querySelector('[data-chat]');
     form.onsubmit = async (e) => {
       e.preventDefault(); const inp = form.querySelector('input'); const t = inp.value.trim(); if (!t) return;
       inp.disabled = true;
-      try { await DB.addMessage(spot.id, t, state.profile.points || 0); inp.value = ''; await loadCommunity(spot); renderSheet(spot); }
+      try { await DB.addMessage(spot.id, t, state.profile.points || 0); inp.value = ''; await bump({ messagesCount: (state.profile.messagesCount || 0) + 1 }); await loadCommunity(spot); renderSheet(spot); }
       catch (err) { toast('Message non envoyé : ' + err.message); }
       inp.disabled = false;
     };
@@ -750,14 +769,16 @@
       state.userPhotos.unshift(p);
       await loadCommunity(spot); renderSheet(spot);
       await addPoints(PHOTO_POINTS); toast(`Photo publiée sur la fiche du spot · +${PHOTO_POINTS} points`);
+      await bump({ photosCount: (state.profile.photosCount || 0) + 1 });
       viewPhoto(p, spot, true);
     } catch (e) { toast('Photo non publiée : ' + e.message, 4000); }
   }
   async function viewPhoto(p, spot, justPosted) {
     if (!p) return;
     const root = $('modal-root');
-    root.innerHTML = `<div class="lb" id="lb"><img src="${p.dataUrl}" alt=""><p>${esc(p.userName)} · ${esc(p.spotName || (spot && spot.name) || '')} · ${new Date(p.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}</p><div class="row">${justPosted || (state.user && p.uid === state.user.uid) ? '<button class="btn btn-orange" id="lb-share">Partager sur Instagram</button>' : ''}<button class="btn btn-pale" id="lb-close">Fermer</button></div></div>`;
+    root.innerHTML = `<div class="lb" id="lb"><img src="${p.dataUrl}" alt=""><p>${esc(p.userName)} · ${esc(p.spotName || (spot && spot.name) || '')} · ${new Date(p.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}</p><div class="row">${justPosted || (state.user && p.uid === state.user.uid) ? '<button class="btn btn-orange" id="lb-share">Partager sur Instagram</button>' : `<button class="btn btn-blue" id="lb-user">Voir le profil de ${esc(p.userName)}</button>`}<button class="btn btn-pale" id="lb-close">Fermer</button></div></div>`;
     $('lb-close').onclick = () => (root.innerHTML = '');
+    if ($('lb-user')) $('lb-user').onclick = () => viewUser(p.uid, p.userName);
     $('lb').onclick = (e) => { if (e.target.id === 'lb') root.innerHTML = ''; };
     const sh = $('lb-share');
     if (sh) sh.onclick = async () => {
@@ -767,6 +788,25 @@
       if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text }); } catch (e) { /* annulé */ } }
       else { const a = document.createElement('a'); a.href = p.dataUrl; a.download = file.name; a.click(); toast('Photo téléchargée : publie-la depuis Instagram. Sur téléphone, le bouton ouvre directement Instagram.', 5000); }
     };
+  }
+
+  // ------------------------------------------------------------------ profil public d'un autre utilisateur
+  async function viewUser(uid, fallbackName) {
+    if (!uid) return;
+    modal(`<div class="grab"></div><div class="empty">Chargement du profil…</div>`, () => {});
+    let pub = null, photos = [];
+    try { [pub, photos] = await Promise.all([DB.getPublicProfile(uid), DB.listPublicPhotos(uid, 9)]); } catch (e) { pub = null; }
+    const p = pub || { name: fallbackName || 'Surfeur', points: 0 };
+    const pts = p.points || 0, ri = rankIdx(pts), rk = RANKS[ri];
+    const goals = GOALS.filter((g) => (p.goalsDone || []).includes(g.id));
+    modal(`<div class="grab"></div>
+      <div class="uprof"><div class="avatar t${ri}">${esc(initials(p.name))}</div><div><h2>${esc(p.name)}</h2>${rankTag(pts)}</div></div>
+      <div class="rank-banner t${ri}" style="margin-top:14px"><div class="rb-top"><span class="rb-name">${esc(rk.label)}</span><span class="rb-pts">${pts} points</span></div></div>
+      <div class="pstats" style="margin:14px 0"><div><b>${p.photosCount || photos.length}</b><span>photos</span></div><div><b>${p.reportsCount || 0}</b><span>questionnaires</span></div><div><b>${p.messagesCount || 0}</b><span>messages</span></div></div>
+      ${goals.length ? `<div class="sec-h"><span>Objectifs atteints</span></div><div class="gbadges">${goals.map((g) => `<span class="gbadge">${esc(g.label)}</span>`).join('')}</div>` : ''}
+      ${photos.length ? `<div class="sec-h" style="margin-top:12px"><span>Ses photos</span></div><div class="grid3">${photos.map((x) => `<div class="gt"><img src="${x.dataUrl}" alt=""><span><b>${esc(x.spotName || '')}</b>${dmy(x.createdAt)}</span></div>`).join('')}</div>` : ''}
+      ${pub ? '' : '<p class="muted" style="font-size:13px">Ce surfeur n\'a pas encore de profil public.</p>'}
+      <button class="btn btn-pale btn-block" style="margin-top:16px" id="u-close">Fermer</button>`, (root, close) => { $('u-close').onclick = close; });
   }
 
   // ------------------------------------------------------------------ questionnaire : quand on veut, 3 questions tirées au hasard
@@ -790,6 +830,28 @@
     await DB.saveProfile({ points: state.profile.points });
     const after = rankIdx(state.profile.points);
     if (after > before) toast(`Nouveau rang de contributeur : ${RANKS[after].label} !`, 4000);
+    await syncPublic();
+  }
+  // met à jour un compteur de contribution, puis débloque les objectifs atteints (points bonus)
+  async function bump(patch) {
+    Object.assign(state.profile, patch);
+    await DB.saveProfile(patch);
+    const done = state.profile.goalsDone || [];
+    const fresh = GOALS.filter((g) => !done.includes(g.id) && goalStat(state.profile, g.stat) >= g.target);
+    if (!fresh.length) { await syncPublic(); return; }
+    state.profile.goalsDone = done.concat(fresh.map((g) => g.id));
+    await DB.saveProfile({ goalsDone: state.profile.goalsDone });
+    toast(`Objectif atteint : ${fresh.map((g) => g.label).join(', ')} · +${fresh.reduce((s, g) => s + g.pts, 0)} points`, 4500);
+    await addPoints(fresh.reduce((s, g) => s + g.pts, 0));
+  }
+  const addUnique = (list, v, max = 300) => (list || []).includes(v) ? list : [v].concat(list || []).slice(0, max);
+  // profil public : uniquement le prénom, le rang et les compteurs (jamais le niveau en surf ni la position)
+  async function syncPublic() {
+    const p = state.profile;
+    if (!p || !DB.publishProfile) return;
+    try {
+      await DB.publishProfile({ name: p.name || state.user.name, points: p.points || 0, reportsCount: p.reportsCount || 0, photosCount: p.photosCount || 0, messagesCount: p.messagesCount || 0, goalsDone: p.goalsDone || [], since: p.createdAt || p.rgpdAt || Date.now() });
+    } catch (e) { /* profil public indisponible : sans conséquence pour l'appli */ }
   }
   function openQuiz(spot) {
     if (!spot) return;
@@ -830,9 +892,8 @@
           if (ans.note) await DB.rateSpot(spot.id, ans.note);
           // historique personnel (sans les réponses)
           await DB.addSession({ type: 'questionnaire', spotId: spot.id, spotName: spot.name, start: now, points: QUIZ_POINTS });
-          state.profile.reportsCount = (state.profile.reportsCount || 0) + 1;
-          await DB.saveProfile({ reportsCount: state.profile.reportsCount });
           await addPoints(QUIZ_POINTS);
+          await bump({ reportsCount: (state.profile.reportsCount || 0) + 1, spotsReviewed: addUnique(state.profile.spotsReviewed, spot.id) });
           state.sessions = await DB.listSessions();
           close(); toast(`Merci ! Réponses envoyées à Surfrider · +${QUIZ_POINTS} points`);
           await loadCommunity(spot); if (state.current === spot) renderSheet(spot);
@@ -909,10 +970,16 @@
     const quizzes = state.sessions.filter((s) => s.type === 'questionnaire' || s.minutes == null);
     let h = `<div class="page-h"><h1>${esc(p.name)}</h1><button class="ibtn" id="to-settings" aria-label="Réglages"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0b2a42" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>`;
     h += `<div class="prow"><div class="avatar t${ri}">${av}</div><div class="pstats"><div><b>${pts}</b><span>points</span></div><div><b>${state.userPhotos.length}</b><span>photos</span></div><div><b>${p.reportsCount || 0}</b><span>questionnaires</span></div></div></div>`;
-    h += `<div class="rank-banner t${ri}"><div class="rb-top"><span class="rb-name">${esc(rk.label)}</span><span class="rb-pts">${nextRk ? `${nextRk.min - pts} pts avant ${esc(nextRk.label)}` : 'Rang maximum'}</span></div><div class="bar"><i style="width:${pct}%"></i></div><small>Rang de contributeur · +${QUIZ_POINTS} pts par questionnaire, +${PHOTO_POINTS} pts par photo</small></div>`;
+    h += `<div class="rank-banner t${ri}"><div class="rb-top"><span class="rb-name">${esc(rk.label)}</span><span class="rb-pts">${nextRk ? `${nextRk.min - pts} pts avant ${esc(nextRk.label)}` : 'Rang maximum'}</span></div><div class="bar"><i style="width:${pct}%"></i></div><small>Rang de contributeur · +${QUIZ_POINTS} pts par questionnaire, +${PHOTO_POINTS} pts par photo, des bonus avec les objectifs</small></div>`;
     h += `<div class="pbtns"><button class="btn btn-pale" id="p-edit">Modifier le profil</button></div>`;
-    h += `<div class="ptabs"><button data-pt="photos" class="${pTab === 'photos' ? 'on' : ''}">Mes photos</button><button data-pt="quiz" class="${pTab === 'quiz' ? 'on' : ''}">Mes questionnaires</button></div>`;
-    if (pTab === 'photos') {
+    const doneGoals = p.goalsDone || [];
+    h += `<div class="ptabs"><button data-pt="photos" class="${pTab === 'photos' ? 'on' : ''}">Mes photos</button><button data-pt="quiz" class="${pTab === 'quiz' ? 'on' : ''}">Questionnaires</button><button data-pt="objectifs" class="${pTab === 'objectifs' ? 'on' : ''}">Objectifs <small>${doneGoals.length}/${GOALS.length}</small></button></div>`;
+    if (pTab === 'objectifs') {
+      h += `<div class="goals">${GOALS.map((g) => {
+        const v = Math.min(goalStat(p, g.stat), g.target), ok = doneGoals.includes(g.id);
+        return `<div class="goal${ok ? ' ok' : ''}"><div class="goal-h"><b>${esc(g.label)}</b><em>${ok ? 'Atteint' : `+${g.pts} pts`}</em></div><small>${esc(g.desc)}</small><div class="bar"><i style="width:${Math.round((v / g.target) * 100)}%"></i></div><span class="goal-n">${v} / ${g.target}</span></div>`;
+      }).join('')}</div>`;
+    } else if (pTab === 'photos') {
       h += state.userPhotos.length ? `<div class="grid3">${state.userPhotos.map((x) => `<button class="gt" data-ph="${esc(x.id)}"><img src="${x.dataUrl}" alt=""><span><b>${esc(x.spotName || '')}</b>${dmy(x.createdAt)}</span></button>`).join('')}</div>` : '<div class="empty" style="margin-top:12px">Pas encore de photo. Publie-en depuis la fiche d\'un spot.</div>';
     } else {
       h += quizzes.length ? `<div class="qlist">${quizzes.map((s) => `<button class="qrow" data-spot="${esc(s.spotId)}">${ico('quiz', '#0273be', 20)}<span><b>${esc(s.spotName)}</b><small>${new Date(s.start).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}</small></span><em>+${s.points || QUIZ_POINTS}</em></button>`).join('')}</div>` : '<div class="empty" style="margin-top:12px">Pas encore de questionnaire. Ouvre un spot et réponds en 30 secondes.</div>';
@@ -943,6 +1010,41 @@
     });
   }
 
+  // ------------------------------------------------------------------ RGPD : politique de confidentialité et consentement
+  const CONTACT = 'raphael.ribeaucoup@gmail.com';
+  function rgpdHtml() {
+    return `<div class="qtitle" style="margin-top:4px">Politique de confidentialité</div>
+      <div class="box-in rgpd-doc">
+      <p><b>Responsable du traitement :</b> l'équipe Swellr (projet Nuit de l'Info 2026 pour Surfrider Foundation). Contact : <a href="mailto:${CONTACT}">${CONTACT}</a>.</p>
+      <p><b>Données collectées et pourquoi :</b></p>
+      <ul>
+        <li><b>Compte</b> (prénom ou nom Google, identifiant) : te connecter et afficher tes contributions. Base légale : exécution du service.</li>
+        <li><b>Position</b> : une seule position, lue à l'ouverture, pour trouver les spots proches. Jamais de suivi. Base légale : ton consentement, que tu peux retirer dans Réglages.</li>
+        <li><b>Niveau en surf</b> : uniquement pour te proposer des plages adaptées. Privé, jamais affiché.</li>
+        <li><b>Contributions</b> : photos, messages et profil public (prénom, rang, compteurs) sont <b>visibles par tous</b>. Les questionnaires envoyés à Surfrider sont <b>anonymes</b> : ni nom ni identifiant.</li>
+      </ul>
+      <p><b>Destinataires et hébergement :</b> Google Firebase (base de données à Paris, connexion Google) ; Surfrider Foundation pour les questionnaires anonymes. Aucune revente, aucune publicité, aucun traceur publicitaire. Le navigateur garde seulement tes préférences (stockage local).</p>
+      <p><b>Durée de conservation :</b> tant que ton compte existe. La suppression du compte efface immédiatement ton profil, tes points, ton historique, tes photos et tes messages, partout dans l'appli.</p>
+      <p><b>Tes droits :</b> accès, rectification, effacement, portabilité, opposition et retrait du consentement. Exporte ou supprime tes données depuis Réglages, ou écris-nous. Tu peux aussi saisir la CNIL (cnil.fr).</p>
+      </div>`;
+  }
+  // consentement obligatoire avant d'utiliser l'appli (une fois par compte)
+  function rgpdGate() {
+    return new Promise((ok) => {
+      $('modal-root').innerHTML = `<div class="veil"><div class="modal" role="dialog" aria-modal="true">${rgpdHtml()}
+        <label class="rgpd-check"><input type="checkbox" id="g-ok"> J'ai lu et j'accepte la politique de confidentialité</label>
+        <button class="btn btn-orange btn-block" id="g-go" disabled>Continuer</button></div></div>`;
+      $('g-ok').onchange = () => { $('g-go').disabled = !$('g-ok').checked; };
+      $('g-go').onclick = () => { $('modal-root').innerHTML = ''; ok(); };
+    });
+  }
+  async function ensureConsent() {
+    if (state.profile.rgpdAt) return;
+    if (!$('rgpd-ok').checked) await rgpdGate();
+    state.profile.rgpdAt = Date.now();
+    await DB.saveProfile({ rgpdAt: state.profile.rgpdAt });
+  }
+
   // ------------------------------------------------------------------ réglages (simples)
   function renderSettings() {
     const p = state.profile;
@@ -958,15 +1060,7 @@
     $('s-edit').onclick = editProfile;
     $('s-geo').onclick = async () => { p.geo = !p.geo; await DB.saveProfile({ geo: p.geo }); renderSettings(); if (p.geo) { const ok = await locate(false); if (ok) { loadWeatherChip(); computeRecos(); } } toast(p.geo ? 'Localisation activée' : 'Localisation coupée : choisis ta plage à la main'); };
     $('s-don').onclick = () => window.open('https://donate.surfrider.eu/', '_blank', 'noopener');
-    $('s-rgpd').onclick = () => modal(`<div class="grab"></div><div class="qtitle" style="margin-top:4px">Tes données restent à toi</div>
-      <div class="box-in" style="font-size:14px"><ul style="color:#0b2a42;display:grid;gap:8px;padding-left:18px">
-      <li><b>Une seule position.</b> Elle sert à trouver les spots proches. Aucun suivi GPS.</li>
-      <li><b>Questionnaires anonymes.</b> Ce que tu envoies à Surfrider ne contient ni ton nom, ni ton identifiant.</li>
-      <li><b>Public :</b> les photos et messages que tu publies sur un spot, avec ton prénom.</li>
-      <li><b>Privé :</b> ton profil, ton niveau et tes points.</li>
-      <li><b>Tu peux refuser</b> la localisation : tu choisis ta plage à la main.</li>
-      <li><b>Tes droits :</b> exporter ou supprimer tes données ici, ou écrire à <a href="mailto:raphael.ribeaucoup@gmail.com">raphael.ribeaucoup@gmail.com</a>.</li>
-      </ul></div><button class="btn btn-blue btn-block" id="r-ok">J'ai compris</button>`, (root, close) => { $('r-ok').onclick = close; });
+    $('s-rgpd').onclick = () => modal(`<div class="grab"></div>${rgpdHtml()}<button class="btn btn-blue btn-block" id="r-ok">J'ai compris</button>`, (root, close) => { $('r-ok').onclick = close; });
     $('s-export').onclick = async () => {
       const data = await DB.exportAll();
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -974,7 +1068,7 @@
       toast('Fichier swellr-mes-donnees.json téléchargé');
     };
     $('s-out').onclick = async () => { await DB.signOut(); location.hash = ''; location.reload(); };
-    $('s-del').onclick = () => modal(`<div class="grab"></div><div class="qtitle" style="margin-top:4px">Supprimer ton profil ?</div><p class="muted" style="margin:8px 0 18px;line-height:1.5">Ton profil, tes points, tes photos et tes messages seront effacés. Les questionnaires déjà envoyés restent chez Surfrider, mais ils sont anonymes. <b>C'est définitif.</b></p><button class="btn btn-block" style="background:#d94b2b;color:#fff" id="d-ok">Supprimer définitivement</button><button class="skip" id="d-cancel">Annuler</button>`, (root, close) => {
+    $('s-del').onclick = () => modal(`<div class="grab"></div><div class="qtitle" style="margin-top:4px">Supprimer ton profil ?</div><p class="muted" style="margin:8px 0 18px;line-height:1.5">Ton compte, ton profil public, tes points, tes objectifs, ton historique, <b>toutes tes photos et tous tes messages</b> publiés sur les spots seront effacés. Les questionnaires déjà envoyés restent chez Surfrider, mais ils sont anonymes et ne sont rattachés à personne. <b>C'est définitif.</b></p><button class="btn btn-block" style="background:#d94b2b;color:#fff" id="d-ok">Supprimer définitivement</button><button class="skip" id="d-cancel">Annuler</button>`, (root, close) => {
       $('d-cancel').onclick = close;
       $('d-ok').onclick = async () => { $('d-ok').disabled = true; try { await DB.deleteAccount(); location.reload(); } catch (e) { toast('Suppression impossible : ' + e.message); $('d-ok').disabled = false; } };
     });
@@ -983,6 +1077,10 @@
   // ------------------------------------------------------------------ connexion et démarrage
   function showLogin() {
     $('login').classList.remove('hidden'); $('app').classList.add('hidden');
+    // RGPD : impossible de se connecter sans accepter la politique de confidentialité
+    const sync = () => { const ok = $('rgpd-ok').checked; $('btn-google').disabled = !ok; $('btn-local').disabled = !ok; };
+    $('rgpd-ok').onchange = sync; sync();
+    $('rgpd-read').onclick = () => modal(`<div class="grab"></div>${rgpdHtml()}<button class="btn btn-blue btn-block" id="r-ok">Fermer</button>`, (root, close) => { $('r-ok').onclick = close; });
     if (DB.mode === 'firebase') { $('login-google').classList.remove('hidden'); $('btn-google').onclick = async () => { try { await DB.signIn(); } catch (e) { toast('Connexion Google impossible : ' + e.message, 5000); } }; }
     else {
       $('login-local').classList.remove('hidden');
@@ -1006,6 +1104,7 @@
   async function enterApp() {
     $('login').classList.add('hidden'); $('onboard').classList.add('hidden'); $('app').classList.remove('hidden');
     [state.sessions, state.userPhotos] = await Promise.all([DB.listSessions(), DB.listUserPhotos()]);
+    syncPublic();
     if (!mapStarted) { initMap(); mapStarted = true; }
     await startMap();
     // lien direct vers un spot : app.html#Hossegor
@@ -1026,10 +1125,11 @@
       if (!u) { showLogin(); return; }
       state.profile = (await DB.getProfile()) || { name: u.name, isNew: true };
       if (!state.profile.name) state.profile.name = u.name;
+      await ensureConsent();
       if (state.profile.isNew || (state.profile.points == null && !state.profile.surfLevel)) showOnboard();
       else enterApp();
     });
   })();
 
-  window.Swellr = { state, spots, openSpot, switchTab, QUESTIONS, LEVELS, RANKS }; // pour déboguer dans la console
+  window.Swellr = { state, spots, openSpot, switchTab, viewUser, QUESTIONS, LEVELS, RANKS, GOALS }; // pour déboguer dans la console
 })();
