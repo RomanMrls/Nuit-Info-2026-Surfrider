@@ -1478,7 +1478,7 @@ var SurfRules = (() => {
       for (const p of pages) {
         const c = (_c = p.coordinates) == null ? void 0 : _c[0];
         if (!c || !isWithinMetropolitanFrance(c.lat, c.lon)) continue;
-        const name = String(p.title).replace(/\s*\(spot de surf\)\s*/i, "").trim();
+        const name = String(p.title).replace(/\(spot de surf\)/i, " ").replace(/\s+/g, " ").trim();
         if (EXCLUDE_NAME_RE.test(name)) continue;
         spots.push({
           id: `wiki:${p.pageid}`,

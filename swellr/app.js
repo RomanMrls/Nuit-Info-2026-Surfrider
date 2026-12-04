@@ -45,7 +45,7 @@
   const stars = (avg, size) => `<span class="stars">${[0, 1, 2, 3, 4].map((i) => starSvg(i < Math.round(avg) ? '#f07143' : '#d6e3ee', size)).join('')}</span>`;
   const initials = (n) => String(n || '?').trim().split(/\s+/).map((x) => x[0]).join('').slice(0, 2).toUpperCase();
   const dayName = (d, long) => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', long ? { weekday: 'long', day: 'numeric', month: 'long' } : { weekday: 'short' }).replace('.', '');
-  const ago = (ms) => { const m = Math.round((Date.now() - ms) / 60000); if (m < 1) return "à l'instant"; if (m < 60) return `il y a ${m} min`; const h = Math.round(m / 60); if (h < 24) return `il y a ${h} h`; return new Date(ms).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); };
+  const ago = (ms) => { const m = Math.round((Date.now() - ms) / 60000); if (m < 1) { return "à l'instant"; } if (m < 60) { return `il y a ${m} min`; } const h = Math.round(m / 60); if (h < 24) { return `il y a ${h} h`; } return new Date(ms).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); };
   const dmy = (ms) => new Date(ms).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
   const km = (m) => (m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(m < 10000 ? 1 : 0).replace('.', ',')} km`);
   const distTo = (s) => (state.pos ? S.distanceM(state.pos.lat, state.pos.lon, s.lat, s.lon) : null);
@@ -284,7 +284,7 @@
     wind: (v) => (v < 10 ? null : v < 20 ? [34, 197, 94, 0.35] : v < 30 ? [234, 179, 8, 0.45] : v < 40 ? [249, 115, 22, 0.5] : v < 60 ? [220, 38, 38, 0.55] : [147, 51, 234, 0.6]),
     waves: (v) => (v == null ? null : v < 0.5 ? [191, 219, 254, 0.55] : v < 1 ? [96, 165, 250, 0.6] : v < 1.5 ? [20, 184, 166, 0.6] : v < 2.5 ? [34, 197, 94, 0.62] : v < 3.5 ? [234, 179, 8, 0.65] : v < 5 ? [249, 115, 22, 0.7] : [220, 38, 38, 0.75]),
   };
-  const gridOf = (fn) => { const g = []; for (let i = 0; i < NX * NY; i++) g.push(fn(i)); return g; };
+  const gridOf = (fn) => { const g = []; for (let i = 0; i < NX * NY; i++) { g.push(fn(i)); } return g; };
   function sample(grid, gx, gy) {
     const x0 = Math.floor(gx), y0 = Math.floor(gy), x1 = Math.min(NX - 1, x0 + 1), y1 = Math.min(NY - 1, y0 + 1), fx = gx - x0, fy = gy - y0;
     const a = grid[y0 * NX + x0], b = grid[y0 * NX + x1], c = grid[y1 * NX + x0], d = grid[y1 * NX + x1];
@@ -320,7 +320,7 @@
     if (!Object.values(fcState.on).some(Boolean)) { clearForecast(); return; }
     if (map.getZoom() < 5) { clearForecast(); fcStatus('Zoome sur une région pour voir les prévisions.'); return; }
     if (!force && fcData && fcData.bounds.contains(map.getBounds()) && Math.abs(fcData.zoom - map.getZoom()) < 2 && Date.now() - fcData.at < 30 * 60e3 && (!fcState.on.waves || fcData.marine)) { renderForecast(); return; }
-    if (fcLoading) return; fcLoading = true;
+    if (fcLoading) { return; } fcLoading = true;
     fcStatus('Chargement des prévisions…');
     try {
       const b = map.getBounds().pad(0.1);
@@ -412,7 +412,7 @@
   $('fc-close').onclick = () => openForecast(false);
   $('fc-play').onclick = fcPlay;
   $('fc-time').addEventListener('input', (e) => { stopFc(); fcHour = +e.target.value; renderForecast(); });
-  function onMapMoveForecast() { if (!fcOpen) return; clearTimeout(fcMoveT); fcMoveT = setTimeout(() => loadForecast(), 700); }
+  function onMapMoveForecast() { if (!fcOpen) { return; } clearTimeout(fcMoveT); fcMoveT = setTimeout(() => loadForecast(), 700); }
 
   // ------------------------------------------------------------------ nuages et pluie EN DIRECT (repris de Météo Surf)
   // Nuages : satellite Meteosat infrarouge (EUMETSAT, gratuit, sans clé, toutes les 15 min). Le ciel clair devient
@@ -449,8 +449,8 @@
   let liveCloudLayer = null, liveRainLayer = null;
   function setBase(k) {
     liveState.base = k; store.set('live', liveState);
-    if (k === 'sat') { if (map.hasLayer(layerPlan)) map.removeLayer(layerPlan); layerSat.addTo(map); }
-    else { if (map.hasLayer(layerSat)) map.removeLayer(layerSat); layerPlan.addTo(map); }
+    if (k === 'sat') { if (map.hasLayer(layerPlan)) { map.removeLayer(layerPlan); } layerSat.addTo(map); }
+    else { if (map.hasLayer(layerSat)) { map.removeLayer(layerSat); } layerPlan.addTo(map); }
   }
   function setLiveClouds(on) {
     liveState.clouds = on; store.set('live', liveState);
@@ -476,7 +476,7 @@
       <button class="ly-row" data-live="rain"><span><b>Pluie</b><small>radar, dernière image</small></span>${sw(liveState.rain)}</button>
       <div class="ly-note">Prévisions animées sur 48 h : bouton lecture en haut à droite.</div>`;
     $('layers').querySelectorAll('[data-base]').forEach((b) => (b.onclick = () => { setBase(b.dataset.base); renderLayersMenu(); }));
-    $('layers').querySelectorAll('[data-live]').forEach((b) => (b.onclick = () => { const k = b.dataset.live; if (k === 'clouds') setLiveClouds(!liveState.clouds); else setLiveRain(!liveState.rain); renderLayersMenu(); }));
+    $('layers').querySelectorAll('[data-live]').forEach((b) => (b.onclick = () => { const k = b.dataset.live; if (k === 'clouds') { setLiveClouds(!liveState.clouds); } else { setLiveRain(!liveState.rain); } renderLayersMenu(); }));
   }
   function initLayers() {
     setBase(liveState.base);
@@ -693,7 +693,7 @@
       inp.disabled = false;
     };
   }
-  $('photo-in').onchange = (e) => { if (state.current) uploadPhoto(state.current, e.target.files[0]); e.target.value = ''; };
+  $('photo-in').onchange = (e) => { if (state.current) { uploadPhoto(state.current, e.target.files[0]); } e.target.value = ''; };
 
   // ------------------------------------------------------------------ photos
   function resize(file, max = 1000, q = 0.72) {
@@ -746,7 +746,7 @@
     { id: 'meduses', label: 'Des méduses ?', type: 'one', opts: ['Aucune', 'Quelques-unes', 'Beaucoup'] },
     { id: 'securite', label: 'Un danger à signaler ?', type: 'multi', opts: ['Rien', 'Courant fort', 'Baïne', 'Rochers', 'Planches dangereuses'], none: 'Rien' },
   ];
-  function pickQuestions() { const ids = QUESTIONS.map((q) => q.id); for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; } return ids.slice(0, 3); }
+  function pickQuestions() { const ids = QUESTIONS.map((q) => q.id); for (let i = ids.length - 1; i > 0; i--) { const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [ids[i], ids[j]] = [ids[j], ids[i]]; } return ids.slice(0, 3); }
   async function addPoints(n) {
     const before = levelIdx(state.profile.points || 0);
     state.profile.points = (state.profile.points || 0) + n;
@@ -962,7 +962,7 @@
     await window.SwellrDB.start();
     let handled = null;
     DB.onAuth(async (u) => {
-      const key = u ? u.uid : 'none'; if (handled === key) return; handled = key;
+      const key = u ? u.uid : 'none'; if (handled === key) { return; } handled = key;
       state.user = u;
       if (!u) { showLogin(); return; }
       state.profile = (await DB.getProfile()) || { name: u.name, isNew: true };

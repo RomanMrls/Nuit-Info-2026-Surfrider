@@ -176,7 +176,7 @@ describe('évaluation des conditions de surf', () => {
   });
 
   test('wavePower et scoreLabel', () => {
-    expect(wavePower(2, 10)).toBe(19.6);
+    expect(wavePower(2, 10)).toBeCloseTo(19.6, 5);
     expect(wavePower(null, 10)).toBeNull();
     expect(scoreLabel(null).key).toBe('na');
     expect(scoreLabel(1).key).toBe('mauvais');

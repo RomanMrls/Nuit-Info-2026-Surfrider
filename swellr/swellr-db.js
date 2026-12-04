@@ -18,7 +18,8 @@
   'use strict';
 
   const now = () => Date.now();
-  const uid4 = () => Math.random().toString(36).slice(2, 10) + now().toString(36);
+  // identifiant aléatoire non devinable (crypto) + horodatage
+  const uid4 = () => crypto.getRandomValues(new Uint32Array(2)).reduce((s, n) => s + n.toString(36), '') + now().toString(36);
   // les identifiants de spots contiennent « : » et « / » (ex. osm:node/123) : interdits dans un chemin Firestore
   const spotKey = (id) => String(id).replace(/[^a-zA-Z0-9_-]/g, '_');
 
@@ -72,7 +73,7 @@
       await this.signOut();
     },
     async addSession(s) { const k = 'sessions:' + this._user.uid; const l = lget(k, []); const d = Object.assign({ id: uid4() }, s); l.unshift(d); lset(k, l); return d.id; },
-    async updateSession(id, patch) { const k = 'sessions:' + this._user.uid; const l = lget(k, []); const s = l.find((x) => x.id === id); if (s) Object.assign(s, patch); lset(k, l); },
+    async updateSession(id, patch) { const k = 'sessions:' + this._user.uid; const l = lget(k, []); const s = l.find((x) => x.id === id); if (s) { Object.assign(s, patch); } lset(k, l); },
     async listSessions() { return lget('sessions:' + this._user.uid, []); },
     async sendReport(r) { const l = lget('reports', []); l.push(Object.assign({ id: uid4(), createdAt: now() }, r)); lset('reports', l); },
     async listPhotos(spotId, limit = 12) { return lget('sp:' + spotKey(spotId) + ':photos', []).slice(0, limit); },
@@ -134,7 +135,7 @@
     async signOut() { await this.auth.signOut(); },
     _u() { return this.db.collection('users').doc(this._user.uid); },
     async getProfile() { const s = await this._u().get(); return s.exists ? s.data() : null; },
-    async saveProfile(patch) { await this._u().set(patch, { merge: true }); if (patch.name) this._user.name = patch.name; return this.getProfile(); },
+    async saveProfile(patch) { await this._u().set(patch, { merge: true }); if (patch.name) { this._user.name = patch.name; } return this.getProfile(); },
     async deleteAccount() {
       const u = this._u();
       for (const sub of ['sessions', 'photos']) {

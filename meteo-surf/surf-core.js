@@ -570,7 +570,7 @@
     if (NOT_PUBLIC.includes(t.access)) return null;
     const fee = String(t.fee || '').toLowerCase();
     let price = 'inconnu', priceText = 'Tarif non renseigné';
-    if (t['fee:conditional'] || /@|\(/.test(fee)) { price = 'saison'; priceText = `Payant selon la période${t['fee:conditional'] ? ' (' + t['fee:conditional'] + ')' : fee ? ' (' + t.fee + ')' : ''}`; }
+    if (t['fee:conditional'] || /[@(]/.test(fee)) { price = 'saison'; priceText = `Payant selon la période${t['fee:conditional'] ? ' (' + t['fee:conditional'] + ')' : fee ? ' (' + t.fee + ')' : ''}`; }
     else if (fee === 'no' || fee === 'free') { price = 'gratuit'; priceText = 'Gratuit'; }
     else if (fee === 'yes' || t.charge) { price = 'payant'; priceText = t.charge ? `Payant (${t.charge})` : 'Payant'; }
     const d = distanceM(lat, lon, plat, plon);
@@ -628,7 +628,7 @@
     }
     if (!list.length && errors.length) throw new Error(errors.join(' ; '));
     const seen = new Set();
-    list = list.filter((x) => { const k = `${x.osmType}${x.osmId}`; if (seen.has(k)) return false; seen.add(k); return true; });
+    list = list.filter((x) => { const k = `${x.osmType}${x.osmId}`; if (seen.has(k)) { return false; } seen.add(k); return true; });
     list.sort((a, b) => (b.real - a.real) || (a.distanceM - b.distanceM));
     return { list, source, google: `https://www.google.com/maps/search/parking/@${lat.toFixed(6)},${lon.toFixed(6)},16z`, waze: `https://waze.com/ul?q=parking&ll=${lat.toFixed(6)}%2C${lon.toFixed(6)}&utm_source=atlas-surf` };
   }
