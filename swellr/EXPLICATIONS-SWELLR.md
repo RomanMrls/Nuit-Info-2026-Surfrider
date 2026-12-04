@@ -41,52 +41,35 @@ Elle fonctionne dans un navigateur (ordinateur ou téléphone), sans rien instal
 
 ## 2. Lancer Swellr
 
-### La bonne méthode : `LANCER-SWELLR.bat`
-
-Dans le dossier `atlas-surf-france`, double-cliquer sur **`LANCER-SWELLR.bat`**. Il :
-
-1. démarre un petit serveur web sur l'ordinateur (avec Python, ou avec Node.js si Python n'est pas installé) ;
-2. ouvre `http://localhost:8000/swellr/app.html` dans le navigateur.
-
-Une fenêtre noire « Serveur Swellr » reste ouverte : c'est le serveur. **La fermer arrête l'appli.**
-
-Pourquoi un serveur ? La connexion Google (Firebase) refuse les pages ouvertes comme un simple fichier. Avec le serveur, l'adresse commence par `http://localhost`, que Firebase accepte.
-
-Pages utiles une fois le serveur lancé :
+**Il suffit d'aller sur https://swellr.me** : rien à installer, aucun serveur à lancer.
 
 | Adresse | Contenu |
 |---|---|
-| `http://localhost:8000/swellr/` | le site (accueil, téléchargement, contact, mentions légales) |
-| `http://localhost:8000/swellr/app.html` | l'appli |
-| `http://localhost:8000/swellr/app.html#Hossegor` | l'appli, directement sur un spot (n'importe quel nom de spot) |
-| `http://localhost:8000/swellr/index.html#mentions` | le site, directement sur les mentions légales (aussi `#telecharger`, `#contact`, `#connexion`) |
-| `http://localhost:8000/OUVRIR-METEO-SURF.html` | l'outil complet Météo Surf |
+| `https://swellr.me/` | le site (accueil, téléchargement, contact, mentions légales) |
+| `https://swellr.me/swellr/app.html` | l'appli |
+| `https://swellr.me/swellr/app.html#Hossegor` | l'appli, directement sur un spot (n'importe quel nom de spot) |
+| `https://swellr.me/#mentions` | les mentions légales (aussi `#telecharger`, `#contact`, `#connexion`) |
+| `https://swellr.me/meteo-surf/source/index-source.html` | l'outil complet Météo Surf |
 
-### Les autres façons de l'ouvrir
+Le bouton **« Télécharger pour PC »** du site installe Swellr comme une application (ordinateur, Android, iPhone), sans passer par un store.
 
-- **Double-clic sur `app.html`** : ça marche, mais en **mode local** (voir §7) : pas de connexion Google, le compte reste dans ce navigateur. Utile pour une démo sans internet… sauf que la météo, elle, a besoin d'internet.
-- **L'aperçu de fichiers** (dans Claude, l'Explorateur Windows, etc.) **ne marche pas** : il bloque le JavaScript, donc les boutons et la carte ne font rien.
-
-### Ce qu'il faut sur l'ordinateur
-
-- Un navigateur récent : Chrome, Edge ou Firefox.
-- Internet (carte, météo, Firebase).
-- Python 3 ou Node.js pour `LANCER-SWELLR.bat`.
+Ce qu'il faut : un navigateur récent (Chrome, Edge, Firefox, Safari) et internet (carte, météo, Firebase).
 
 ---
 
 ## 3. Organisation des fichiers
 
 ```
-atlas-surf-france/
-├── LANCER-SWELLR.bat          ← lance le serveur et ouvre l'appli
-├── OUVRIR-METEO-SURF.html     ← l'outil Météo Surf complet (inchangé)
-├── meteo-surf/                ← le moteur météo/spots (inchangé, utilisé par Swellr)
-│   ├── spots.js               ← les 137 spots
+(racine du dépôt, servie telle quelle sur swellr.me)
+├── index.html                 ← le site : accueil, téléchargement, contact, mentions légales
+├── manifest.webmanifest       ← rend Swellr installable (bouton « Télécharger pour PC »)
+├── Caddyfile                  ← serveur web de Railway (fabrique firebase-config.js depuis les variables)
+├── meteo-surf/                ← le moteur météo/spots (utilisé par Swellr)
+│   ├── spots.js               ← les spots
 │   ├── spots-infos.js         ← fiches de spots complétées à la main
 │   ├── surf-core.js           ← météo, mer, marées, soleil, lune, note /10, parkings, recherche
 │   ├── surf-rules.js          ← méduses, difficulté, surveillance (MNS), Wikipédia, liens
-│   └── source/leaflet/        ← la bibliothèque de carte Leaflet
+│   └── source/                ← l'outil Météo Surf complet + Leaflet (source/vendor/leaflet)
 └── swellr/                    ← SWELLR
     ├── index.html             ← le site vitrine
     ├── app.html               ← la page de l'appli
@@ -287,7 +270,7 @@ Tout passe par `swellr-db.js`, qui a deux « moteurs » avec exactement les mêm
 
 | Mode | Quand | Où sont les données |
 |---|---|---|
-| **Firebase** | `firebase-config.js` est rempli **et** la page est servie en `http(s)` (avec `LANCER-SWELLR.bat` ou en ligne) | dans la base Firestore du projet `swellr-49900`, accessibles depuis n'importe quel appareil |
+| **Firebase** | `firebase-config.js` est rempli **et** la page est servie en `http(s)` (sur swellr.me) | dans la base Firestore du projet `swellr-49900`, accessibles depuis n'importe quel appareil |
 | **Local** | sinon (fichier ouvert en double-clic, pas de configuration, Firebase injoignable) | dans le navigateur (`localStorage`), uniquement sur cet ordinateur et ce navigateur |
 
 En mode local, le compte est retrouvé par son prénom. Rien n'est partagé entre appareils.
@@ -436,14 +419,11 @@ Pour déboguer : dans le navigateur, F12 → Console. L'objet `Swellr` donne acc
 
 ## 14. Mettre en ligne
 
-Swellr est un site **statique** : il suffit d'héberger les dossiers `swellr/` et `meteo-surf/` côte à côte (plus `OUVRIR-METEO-SURF.html` si on veut le lien vers l'outil complet). Aucun serveur applicatif n'est nécessaire.
+Le site est hébergé sur **Railway** et se met à jour tout seul à chaque fusion dans `main` (projet « Swellr », domaine `swellr.me`). Le `Caddyfile` à la racine reprend la configuration par défaut de Railway et sert `swellr/firebase-config.js` à partir des variables du service.
 
-Étapes (Railway ou n'importe quel hébergeur statique : Firebase Hosting, Netlify, GitHub Pages…) :
-
-1. Publier le dossier `atlas-surf-france` (ou seulement `swellr/`, `meteo-surf/` et `OUVRIR-METEO-SURF.html`).
-2. **Firebase → Authentication → Paramètres → Domaines autorisés → Ajouter un domaine** : y mettre l'adresse du site (exemple : `swellr.up.railway.app`). **Sans ça, la connexion Google est refusée.**
+1. Railway → service du site → **Variables** : `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_PROJECT_ID`, `FIREBASE_STORAGE_BUCKET`, `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_APP_ID`, puis **Deploy**. Aucune clé n'est dans Git.
+2. **Firebase → Authentication → Paramètres → Domaines autorisés** : `swellr.me` (déjà ajouté). **Sans ça, la connexion Google est refusée.**
 3. Mettre à jour les mentions légales (hébergeur, adresse) si besoin.
-4. Une fois en ligne, Météo Surf retrouve aussi ses fonctions qui ne marchent pas depuis un fichier (orientation exacte des plages, postes de secours).
 
 ---
 
@@ -451,15 +431,14 @@ Swellr est un site **statique** : il suffit d'héberger les dossiers `swellr/` e
 
 | Problème | Cause probable | Solution |
 |---|---|---|
-| Les boutons ne font rien, la carte est vide | page ouverte dans un aperçu de fichiers | ouvrir avec `LANCER-SWELLR.bat` dans Chrome, Edge ou Firefox |
+| Les boutons ne font rien, la carte est vide | page ouverte comme fichier ou dans un aperçu | ouvrir https://swellr.me dans Chrome, Edge, Firefox ou Safari |
 | Une ancienne version s'affiche | le navigateur a gardé l'ancien code | Ctrl+F5, ou changer le `?v=` dans `app.html` |
-| Pas de bouton Google, mais « prénom ou pseudo » | mode local : page ouverte en double-clic, ou Firebase injoignable | passer par `LANCER-SWELLR.bat` |
+| Pas de bouton Google, mais « prénom ou pseudo » | mode local : variable `FIREBASE_API_KEY` absente dans Railway, ou Firebase injoignable | renseigner les variables Firebase dans Railway puis Deploy (§14) |
 | « Connexion Google impossible » | domaine non autorisé (site en ligne) ou fenêtre bloquée | ajouter le domaine dans Firebase (§14) ; autoriser les fenêtres pour le site |
 | Pas de nuages en direct | ciel dégagé, couche désactivée, ou satellite injoignable | bouton couches → « Nuages » ; les nuages bas et chauds se voient moins bien en infrarouge |
 | Prévisions « indisponibles » | carte trop dézoomée (zoom < 5) ou limite Open-Meteo atteinte | zoomer sur une région ; attendre |
 | « Conditions indisponibles » sur un spot | pas d'internet ou Open-Meteo indisponible | réessayer plus tard |
 | La position n'est pas trouvée | localisation refusée | Réglages → Localisation, et autoriser dans le navigateur ; sinon chercher sa plage |
-| `LANCER-SWELLR.bat` se ferme tout de suite | ni Python ni Node.js installés | installer Python (python.org, cocher « Add to PATH ») |
 | « Stockage du navigateur plein » (mode local) | trop de photos gardées dans le navigateur | passer en mode Firebase |
 
 ---
