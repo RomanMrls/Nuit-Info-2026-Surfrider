@@ -122,8 +122,12 @@ describe('SwellrDB — mode local', () => {
     await DB.rateSpot('osm:node/1', 5);
     expect(await DB.getRating('osm:node/1')).toEqual({ sum: 9, count: 2 });
 
+    await DB.publishProfile({ name: 'Maïa L.', points: 20 });
+    expect(await DB.getPublicProfile(u.uid)).toMatchObject({ name: 'Maïa L.', points: 20 });
+    expect(await DB.listPublicPhotos(u.uid)).toHaveLength(1);
     const exp = await DB.exportAll();
     expect(exp.profil.name).toBe('Maïa L.');
+    expect(exp.profilPublic.points).toBe(20);
     expect(exp.photos[0].dataUrl).toBe('(image)');
 
     await DB.deleteAccount();
@@ -202,7 +206,19 @@ describe('SwellrDB — mode Firebase', () => {
     expect(await DB.getRating('osm:node/9')).toEqual({ sum: 8, count: 2 });
     expect((await DB.exportAll()).photos[0].dataUrl).toBe('(image)');
 
+    // profil public : lisible par tous, avec la copie publique des photos
+    await DB.publishProfile({ name: 'Maïa B.', points: 40 });
+    expect(await DB.getPublicProfile('g-1')).toMatchObject({ uid: 'g-1', name: 'Maïa B.', points: 40 });
+    expect(await DB.getPublicProfile('personne')).toBeNull();
+    expect((await DB.listPublicPhotos('g-1'))[0].id).toBe(photo.id);
+
+    // suppression du compte : photos et messages publiés sur les spots, profil public, tout disparaît
     await DB.deleteAccount();
+    const left = [...fb.store.keys()];
+    expect(left.filter((k) => k.includes('/photos/') || k.includes('/messages/'))).toEqual([]);
+    expect(left.some((k) => k.startsWith('profiles/'))).toBe(false);
+    expect(left.some((k) => k.startsWith('users/g-1'))).toBe(false);
+    expect(left).toContain('spots/osm_node_9'); // la note du spot (total anonyme) reste
     expect(fb.store.has('users/g-1')).toBe(false);
     expect(fb.auth.currentUser.delete).toHaveBeenCalled();
     await DB.signOut();

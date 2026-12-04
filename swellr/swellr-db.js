@@ -64,6 +64,7 @@
       const users = lget('users', {}); delete users[id]; lset('users', users);
       localStorage.removeItem(LS + 'sessions:' + id);
       localStorage.removeItem(LS + 'uphotos:' + id);
+      localStorage.removeItem(LS + 'pub:' + id);
       // ses photos et messages publics sont retirés
       Object.keys(localStorage).filter((k) => k.startsWith(LS + 'sp:')).forEach((k) => {
         const list = lget(k.slice(LS.length), []);
@@ -94,8 +95,16 @@
     },
     async getRating(spotId) { return lget('sp:' + spotKey(spotId) + ':rating', { sum: 0, count: 0 }); },
     async rateSpot(spotId, stars) { const k = 'sp:' + spotKey(spotId) + ':rating'; const r = lget(k, { sum: 0, count: 0 }); r.sum += stars; r.count += 1; lset(k, r); },
+    // profil public : prénom, rang et compteurs de contribution (jamais le niveau en surf ni la position)
+    async publishProfile(pub) { lset('pub:' + this._user.uid, Object.assign({ uid: this._user.uid }, pub)); },
+    async getPublicProfile(uid) { return lget('pub:' + uid, null); },
+    async listPublicPhotos(uid, limit = 12) {
+      return Object.keys(localStorage).filter((k) => /^swellr:sp:.*:photos$/.test(k))
+        .flatMap((k) => lget(k.slice(LS.length), [])).filter((p) => p.uid === uid)
+        .sort((a, b) => b.createdAt - a.createdAt).slice(0, limit);
+    },
     async exportAll() {
-      return { profil: await this.getProfile(), sessions: await this.listSessions(), photos: (await this.listUserPhotos()).map((p) => Object.assign({}, p, { dataUrl: '(image)' })) };
+      return { profil: await this.getProfile(), profilPublic: await this.getPublicProfile(this._user.uid), sessions: await this.listSessions(), photos: (await this.listUserPhotos()).map((p) => Object.assign({}, p, { dataUrl: '(image)' })) };
     },
   };
 
@@ -136,9 +145,22 @@
     _u() { return this.db.collection('users').doc(this._user.uid); },
     async getProfile() { const s = await this._u().get(); return s.exists ? s.data() : null; },
     async saveProfile(patch) { await this._u().set(patch, { merge: true }); if (patch.name) { this._user.name = patch.name; } return this.getProfile(); },
+    _pub(uid) { return this.db.collection('profiles').doc(uid || this._user.uid); },
+    /**
+     * Suppression complète (RGPD) : photos et messages publiés sur les spots, profil public et ses photos,
+     * historique, profil privé, puis le compte Google lui-même. Les notes de spots (totaux anonymes) et les
+     * questionnaires (sans identifiant) ne sont rattachés à personne et restent.
+     */
     async deleteAccount() {
-      const u = this._u();
-      for (const sub of ['sessions', 'photos']) {
+      const u = this._u(), pub = this._pub();
+      const del = (refs) => Promise.allSettled(refs.map((r) => r.delete()));
+      const photos = await u.collection('photos').get();
+      await del(photos.docs.map((d) => this._sp(d.data().spotId).collection('photos').doc(d.id)));
+      const msgs = await u.collection('messages').get();
+      await del(msgs.docs.map((d) => this._sp(d.data().spotId).collection('messages').doc(d.id)));
+      await del((await pub.collection('photos').get()).docs.map((d) => d.ref));
+      await del([pub]);
+      for (const sub of ['sessions', 'photos', 'messages']) {
         const docs = await u.collection(sub).get();
         await Promise.all(docs.docs.map((d) => d.ref.delete()));
       }
@@ -155,15 +177,25 @@
       const d = Object.assign({ uid: this._user.uid, userName: this._user.name, spotId, createdAt: now() }, p);
       const r = await this._sp(spotId).collection('photos').add(d);
       await this._u().collection('photos').doc(r.id).set(d);
+      await this._pub().collection('photos').doc(r.id).set(d); // copie publique, visible sur son profil
       return Object.assign({ id: r.id }, d);
     },
     async listUserPhotos() { const q = await this._u().collection('photos').orderBy('createdAt', 'desc').limit(60).get(); return q.docs.map((d) => Object.assign({ id: d.id }, d.data())); },
     async listMessages(spotId, limit = 30) { const q = await this._sp(spotId).collection('messages').orderBy('createdAt', 'desc').limit(limit).get(); return q.docs.map((d) => Object.assign({ id: d.id }, d.data())); },
-    async addMessage(spotId, text, points = 0) { const d = { uid: this._user.uid, userName: this._user.name, userPoints: Number(points) || 0, text: String(text).slice(0, 300), createdAt: now() }; const r = await this._sp(spotId).collection('messages').add(d); return Object.assign({ id: r.id }, d); },
+    async addMessage(spotId, text, points = 0) {
+      const d = { uid: this._user.uid, userName: this._user.name, userPoints: Number(points) || 0, text: String(text).slice(0, 300), createdAt: now() };
+      const r = await this._sp(spotId).collection('messages').add(d);
+      // trace privée pour pouvoir effacer ses messages si le compte est supprimé
+      await this._u().collection('messages').doc(r.id).set({ spotId, createdAt: d.createdAt });
+      return Object.assign({ id: r.id }, d);
+    },
     async getRating(spotId) { const s = await this._sp(spotId).get(); const d = s.exists ? s.data() : {}; return { sum: d.ratingSum || 0, count: d.ratingCount || 0 }; },
     async rateSpot(spotId, stars) { await this._sp(spotId).set({ ratingSum: this.FV.increment(stars), ratingCount: this.FV.increment(1) }, { merge: true }); },
+    async publishProfile(pub) { await this._pub().set(Object.assign({ uid: this._user.uid }, pub), { merge: true }); },
+    async getPublicProfile(uid) { const s = await this._pub(uid).get(); return s.exists ? s.data() : null; },
+    async listPublicPhotos(uid, limit = 12) { const q = await this._pub(uid).collection('photos').orderBy('createdAt', 'desc').limit(limit).get(); return q.docs.map((d) => Object.assign({ id: d.id }, d.data())); },
     async exportAll() {
-      return { profil: await this.getProfile(), sessions: await this.listSessions(), photos: (await this.listUserPhotos()).map((p) => Object.assign({}, p, { dataUrl: '(image)' })) };
+      return { profil: await this.getProfile(), profilPublic: await this.getPublicProfile(this._user.uid), sessions: await this.listSessions(), photos: (await this.listUserPhotos()).map((p) => Object.assign({}, p, { dataUrl: '(image)' })) };
     },
   };
 
