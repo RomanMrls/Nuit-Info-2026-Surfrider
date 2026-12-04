@@ -1,9 +1,0 @@
-.news{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
-.card{background:var(--card);border-radius:18px;padding:22px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;border:1px solid transparent}
-.card:hover,.card:focus-within{border-color:var(--blue)}
-.card h3{font-size:26px;line-height:1.08;text-transform:none;font-family:var(--head)}
-.card h3 a{text-decoration:none}
-.card h3 a:hover{text-decoration:underline}
-.card .date{color:var(--muted);font-size:14px;margin-top:auto}
-.card[hidden]{display:none}
-.count{color:var(--muted);font-size:14px;margin:0 0 18px}

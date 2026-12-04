@@ -98,7 +98,6 @@ export function fakeNetwork(opts = {}) {
     if (url.includes('overpass') || url.includes('/interpreter')) {
       return json({ elements: [{ type: 'node', id: 9, lat: 43.661, lon: -1.441, tags: { emergency: 'lifeguard', name: 'Poste central', operator: 'SNSM' } }] });
     }
-    if (url.includes('actualites.json')) return json([]);
     return json({}, false);
   });
 }
