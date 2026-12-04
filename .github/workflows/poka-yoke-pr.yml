@@ -1,0 +1,57 @@
+# Poka-yoke : contrôle de chaque pull request avant qu'elle puisse entrer dans main.
+#
+# La branche main est protégée par le check « SonarCloud Code Analysis ». Le workflow officiel
+# Toyota (tps-challenge.yml, à ne pas modifier) ne s'exécute qu'au push sur main : ce workflow-ci
+# exécute donc les mêmes suites de tests sur la PR, puis une analyse SonarCloud avec EXACTEMENT
+# le paramétrage imposé par l'usine Toyota (quality_factory/sonar.py du dépôt Haingue/nuitdelinfo2026).
+name: Poka-yoke — tests et Quality Gate des PR
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  verification:
+    name: Tests et SonarCloud (paramétrage Toyota)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+
+      - name: Tests JavaScript (Vitest + couverture LCOV)
+        run: |
+          npm ci
+          npm test -- --coverage --coverage.provider=v8 --coverage.reporter=lcov --coverage.reportsDirectory=coverage-artifacts/node
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.11"
+
+      - name: Tests Python (pytest + couverture Cobertura)
+        run: |
+          pip install --only-binary :all: --require-hashes -r scripts/requirements-ci.txt
+          python -m pytest --cov=. --cov-report=xml:coverage-artifacts/python/coverage.xml
+
+      - name: Analyse SonarCloud (Quality Gate de la PR)
+        uses: SonarSource/sonarqube-scan-action@2f77a1ec69fb1d595b06f35ab27e97605bdef703 # v5
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.projectKey=RomanMrls_Nuit-Info-2026-Surfrider
+            -Dsonar.organization=romanmrls
+            -Dsonar.sources=.
+            -Dsonar.exclusions=**/*.min.js,**/vendor/**,**/dist/**,**/node_modules/**,coverage-artifacts/**,**/dto/**,**/entity/**,**/model/**
+            -Dsonar.coverage.exclusions=**/*.test.*,**/*.spec.*,**/test/**,**/tests/**,coverage-artifacts/**,**/dto/**,**/entity/**,**/model/**
+            -Dsonar.javascript.lcov.reportPaths=coverage-artifacts/node/lcov.info
+            -Dsonar.python.coverage.reportPaths=coverage-artifacts/python/coverage.xml
+            -Dsonar.python.version=3.11
