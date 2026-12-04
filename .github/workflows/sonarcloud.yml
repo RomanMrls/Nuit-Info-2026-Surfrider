@@ -25,7 +25,7 @@ jobs:
 
       - name: Install dependencies and run pytest
         run: |
-          pip install --only-binary :all: pytest==8.3.4 pytest-cov==6.0.0 -r scripts/requirements.txt
+          pip install --only-binary :all: --require-hashes -r scripts/requirements-ci.txt
           python -m pytest --cov=. --cov-report=xml:coverage.xml --junitxml=test-results.xml
 
       - name: SonarQube Scan
