@@ -74,9 +74,19 @@ describe('Swellr — parcours utilisateur en mode local', () => {
     app = await bootApp();
     await waitFor(() => visible('login-local'), 'écran de connexion');
     expect(visible('login-google')).toBe(false);
+    // RGPD : impossible de continuer sans accepter la politique de confidentialité
+    expect($('btn-local').disabled).toBe(true);
+    click($('rgpd-read'));
+    expect($('modal-root').textContent).toMatch(/Politique de confidentialité/);
+    expect($('modal-root').textContent).toMatch(/CNIL/);
+    click($('r-ok'));
+    $('rgpd-ok').checked = true;
+    $('rgpd-ok').dispatchEvent(new Event('change'));
+    expect($('btn-local').disabled).toBe(false);
     $('login-name').value = 'Maïa';
     $('login-local').dispatchEvent(new Event('submit', { cancelable: true }));
     await waitFor(() => visible('onboard'), 'choix du niveau');
+    expect(app.state.profile.rgpdAt).toBeGreaterThan(0);
     const opts = $('lvl-pick').querySelectorAll('button');
     expect(opts).toHaveLength(4);
     click(opts[1]);
@@ -153,7 +163,16 @@ describe('Swellr — parcours utilisateur en mode local', () => {
     form.dispatchEvent(new Event('submit', { cancelable: true }));
     await waitFor(() => $('sheet-body').textContent.includes('Super session ce matin !'), 'message publié');
     expect($('sheet-body').querySelector('.msg .rk').textContent).toBe('Goutte');
+    expect(app.state.profile.messagesCount).toBe(1);
+    expect(app.state.profile.spotsViewed).toContain(spot.id);
     $('sheet-body').querySelector('[data-chat]').dispatchEvent(new Event('submit', { cancelable: true })); // vide : ignoré
+
+    // profil public de l'auteur d'un message
+    click($('sheet-body').querySelector('.msg .uname'));
+    await waitFor(() => $('u-close'), 'profil public');
+    expect($('modal-root').textContent).toMatch(/Maïa/);
+    expect($('modal-root').querySelector('.rank-banner')).not.toBeNull();
+    click($('u-close'));
 
     // photo (redimensionnée puis publiée, +10 points)
     const pointsBefore = app.state.profile.points;
@@ -161,7 +180,8 @@ describe('Swellr — parcours utilisateur en mode local', () => {
     Object.defineProperty(input, 'files', { value: [new File(['img'], 'vague.jpg', { type: 'image/jpeg' })] });
     input.dispatchEvent(new Event('change'));
     await waitFor(() => $('lb'), 'aperçu de la photo');
-    expect(app.state.profile.points).toBe(pointsBefore + 10);
+    expect(app.state.profile.points).toBe(pointsBefore + 20); // +10 la photo, +10 l'objectif « Premier cliché »
+    expect(app.state.profile.goalsDone).toContain('photo-1');
     click($('lb-share'));
     await waitFor(() => /Instagram/.test($('toast').textContent), 'partage');
     click($('lb'));
@@ -193,7 +213,8 @@ describe('Swellr — parcours utilisateur en mode local', () => {
     });
     click($('q-send'));
     await waitFor(() => /Merci/.test($('toast').textContent), 'envoi du questionnaire');
-    expect(app.state.profile.points).toBe(before + 20);
+    expect(app.state.profile.points).toBe(before + 30); // +20 le questionnaire, +10 l'objectif « Premier avis »
+    expect(app.state.profile.spotsReviewed).toEqual([spot.id]);
     const reports = JSON.parse(localStorage.getItem('swellr:reports'));
     expect(reports).toHaveLength(1);
     expect(reports[0]).not.toHaveProperty('uid');
@@ -262,13 +283,20 @@ describe('Swellr — parcours utilisateur en mode local', () => {
     click($('profil-in').querySelector('[data-spot]'));
     click(document.querySelector('.tab[data-tab="profil"]'));
 
+    // objectifs : 2 atteints (premier avis, premier cliché), les autres avec leur progression
+    click($('profil-in').querySelector('[data-pt="objectifs"]'));
+    expect($('profil-in').querySelectorAll('.goal')).toHaveLength(app.GOALS.length);
+    expect($('profil-in').querySelectorAll('.goal.ok')).toHaveLength(2);
+    expect($('profil-in').textContent).toMatch(/1 \/ 10/); // avis sur 10 spots différents
+    click($('profil-in').querySelector('[data-pt="photos"]'));
+
     click($('p-edit'));
     $('e-name').value = 'Maïa B.';
     $('e-lvl').value = '2';
     click($('e-save'));
     await waitFor(() => app.state.profile.name === 'Maïa B.', 'profil modifié');
     expect(app.state.profile.surfLevel).toBe('confirme');
-    expect(app.state.profile.points).toBe(30); // inchangés : 1 photo + 1 questionnaire
+    expect(app.state.profile.points).toBe(50); // inchangés : photo 10 + questionnaire 20 + 2 objectifs 20
     click($('p-edit'));
     click($('e-cancel'));
   }, 20000);
@@ -304,8 +332,12 @@ describe('Swellr — parcours utilisateur en mode local', () => {
     expect(app.state.tab).toBe('profil');
     click($('to-settings'));
     click($('s-del'));
+    const uid = app.state.user.uid;
+    expect(JSON.stringify(localStorage)).toContain(uid);
     click($('d-ok'));
     await waitFor(() => localStorage.getItem('swellr:currentUser') === null, 'profil supprimé');
+    // RGPD : plus aucune trace du compte (profil, profil public, photos et messages publiés sur les spots)
+    expect(JSON.stringify(localStorage)).not.toContain(uid);
   }, 20000);
 });
 
@@ -323,8 +355,28 @@ describe('Swellr — lien direct et services indisponibles', () => {
     await sleep(0);
     expect(toasts.join(' | ')).toMatch(/installer Swellr/i);
     expect(visible('sugg')).toBe(false);
+    // compte créé avant le consentement RGPD : il doit l'accepter une fois avant d'entrer
+    await waitFor(() => $('g-go'), 'consentement RGPD demandé');
+    expect($('g-go').disabled).toBe(true);
+    $('g-ok').checked = true;
+    $('g-ok').dispatchEvent(new Event('change'));
+    click($('g-go'));
     await waitFor(() => visible('app'), 'appli ouverte sans écran de connexion');
+    expect(app.state.profile.rgpdAt).toBeGreaterThan(0);
     expect(app.state.profile.points).toBe(3200);
+    // profils publics des autres utilisateurs
+    localStorage.setItem('swellr:pub:u2', JSON.stringify({ uid: 'u2', name: 'Ana', points: 1500, photosCount: 1, reportsCount: 12, messagesCount: 4, goalsDone: ['avis-1', 'avis-10'] }));
+    localStorage.setItem('swellr:sp:osm_node_9:photos', JSON.stringify([{ id: 'p9', uid: 'u2', userName: 'Ana', spotId: 'osm:node/9', spotName: 'La Nord', dataUrl: 'data:image/jpeg;base64,AAAA', createdAt: Date.now() }]));
+    await app.viewUser('u2', 'Ana');
+    expect($('modal-root').textContent).toMatch(/Ana/);
+    expect($('modal-root').textContent).toMatch(/Tempête/);
+    expect($('modal-root').textContent).toMatch(/Sentinelle de la côte/);
+    expect($('modal-root').querySelectorAll('.gt')).toHaveLength(1);
+    click($('u-close'));
+    await app.viewUser('inconnu', 'Zoé');
+    expect($('modal-root').textContent).toMatch(/pas encore de profil public/);
+    click($('u-close'));
+    await app.viewUser('');
     app.switchTab('profil');
     expect($('profil-in').querySelector('.rank-banner').className).toMatch(/t5/); // Légende de l'océan
     expect($('profil-in').textContent).toMatch(/Rang maximum/);
@@ -352,7 +404,7 @@ describe('Swellr — ambiance météo de la page Actus', () => {
     [3, 'fx-couvert', 0],
   ])('code météo %i : %s', async (code, cls, drops) => {
     localStorage.clear();
-    localStorage.setItem('swellr:users', JSON.stringify({ u1: { uid: 'u1', name: 'Léo', points: 80, surfLevel: 'debutant', geo: false } }));
+    localStorage.setItem('swellr:users', JSON.stringify({ u1: { uid: 'u1', name: 'Léo', points: 80, surfLevel: 'debutant', geo: false, rgpdAt: 1 } }));
     localStorage.setItem('swellr:currentUser', JSON.stringify({ uid: 'u1', name: 'Léo' }));
     vi.stubGlobal('fetch', fakeNetwork({ forecast: { code } }));
     const app = await bootApp();

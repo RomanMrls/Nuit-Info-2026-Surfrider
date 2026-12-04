@@ -88,6 +88,8 @@
   /* ---------- Téléphone ---------- */
   .phone{width:300px;height:600px;border-radius:44px;background:var(--ink);padding:12px;box-shadow:0 30px 60px rgba(0,30,60,.35);position:relative;margin-bottom:56px}
   .screen{width:100%;height:100%;border-radius:34px;overflow:hidden;position:relative;background:var(--blue-pale)}
+  .screen.shot{background:#fff}
+  .screen.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;display:block}
   .notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:90px;height:24px;background:var(--ink);border-radius:20px;z-index:5}
   .search{position:absolute;top:46px;left:14px;right:14px;background:var(--white);border-radius:14px;padding:11px 14px;font-size:13px;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:8px;box-shadow:0 4px 14px rgba(0,40,80,.12);z-index:3}
   .card{position:absolute;left:12px;right:12px;bottom:12px;background:var(--white);border-radius:20px;padding:16px;box-shadow:0 -4px 20px rgba(0,40,80,.12);z-index:3;color:var(--ink)}
@@ -287,34 +289,9 @@
       </div>
       <div class="hero-visual">
         
-<div class="phone"><div class="screen">
+<div class="phone"><div class="screen shot">
   <div class="notch"></div>
-  <svg width="276" height="576" viewBox="0 0 276 576" style="position:absolute;inset:0">
-    <rect width="276" height="576" fill="#cfe7f7"/>
-    <g stroke="#ffffff" stroke-opacity=".55" stroke-width="1.5" fill="none">
-      <path d="M-10 200 C 30 190 60 210 100 200"/><path d="M-10 300 C 30 290 70 310 120 300"/>
-      <path d="M-10 400 C 30 390 70 410 110 400"/><path d="M-10 500 C 30 490 70 510 120 500"/>
-    </g>
-    <path d="M286 100 L170 112 C 150 116 128 128 116 140 C 108 150 124 160 140 162 C 160 166 172 180 178 200 C 184 222 196 236 192 260 C 188 290 180 320 176 350 C 172 380 168 410 160 430 C 152 446 140 452 134 470 L 134 600 L 286 600 Z" fill="#ffffff"/>
-    <path d="M286 100 L170 112 C 150 116 128 128 116 140 C 108 150 124 160 140 162 C 160 166 172 180 178 200 C 184 222 196 236 192 260 C 188 290 180 320 176 350 C 172 380 168 410 160 430 C 152 446 140 452 134 470 L 134 600" fill="none" stroke="#9dceee" stroke-width="2"/>
-    <g stroke="#e6eef5" stroke-width="2" fill="none"><path d="M200 140 L 260 220"/><path d="M220 300 L 286 340"/><path d="M190 420 L 270 470"/></g>
-    <circle cx="128" cy="148" r="14" fill="#0273be" stroke="#fff" stroke-width="3"/><text x="128" y="152" text-anchor="middle" font-family="Nunito,sans-serif" font-size="9" font-weight="900" fill="#fff">1,2</text><circle cx="180" cy="206" r="14" fill="#0273be" stroke="#fff" stroke-width="3"/><text x="180" y="210" text-anchor="middle" font-family="Nunito,sans-serif" font-size="9" font-weight="900" fill="#fff">0,9</text><circle cx="192" cy="262" r="14" fill="#0273be" stroke="#fff" stroke-width="3"/><text x="192" y="266" text-anchor="middle" font-family="Nunito,sans-serif" font-size="9" font-weight="900" fill="#fff">1,4</text><circle cx="184" cy="318" r="28" fill="#f07143" opacity=".18"/><circle cx="184" cy="318" r="17" fill="#f07143" stroke="#fff" stroke-width="3"/><text x="184" y="322" text-anchor="middle" font-family="Nunito,sans-serif" font-size="10" font-weight="900" fill="#fff">1,6</text>
-  </svg>
-  <div class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5b7488" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Rechercher un spot</div>
-  <div class="card">
-    <span class="chip">Bon</span>
-    <h4>La Gravière</h4>
-    <div class="sub">Hossegor · Landes · niveau confirmé</div>
-    <div class="stats">
-      <div class="stat"><b>1,6 m</b><span>Houle</span></div>
-      <div class="stat"><b>12 s</b><span>Période</span></div>
-      <div class="stat"><b>Off</b><span>Vent 8 km/h</span></div>
-    </div>
-    <svg class="tide" viewBox="0 0 252 34" width="100%" preserveAspectRatio="none">
-      <path d="M0 26 C 40 26 50 6 90 6 S 140 28 180 28 S 230 8 252 8" fill="none" stroke="#9dceee" stroke-width="3"/>
-      <circle cx="118" cy="15" r="5" fill="#0273be" stroke="#fff" stroke-width="2"/>
-    </svg>
-  </div>
+  <img src="img/app-carte.webp" alt="Écran Carte de Swellr : les spots des Landes avec la hauteur des vagues et les spots conseillés" width="276" height="576" fetchpriority="high" decoding="async">
 </div></div>
 
       </div>
@@ -334,31 +311,14 @@
           <div class="pt"><b>Lire les conditions</b><p>Houle, période, vent et marée sur un seul écran. L'essentiel, sans jargon.</p></div>
         </div>
         <div class="tour-phone">
-<div class="phone"><div class="screen" style="background:#fff;color:#0b2a42">
+<div class="phone"><div class="screen shot">
   <div class="notch"></div>
-  <div style="background:#0273be;color:#fff;padding:52px 18px 20px">
-    <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:#9dceee"><span>‹ Carte</span><span>☆</span></div>
-    <div style="font-size:22px;font-weight:900;margin-top:10px">La Gravière</div>
-    <div style="font-size:12px;font-weight:600;color:#dcedf9">Hossegor · aujourd'hui 10 h</div>
-    <div style="display:flex;align-items:flex-end;gap:10px;margin-top:14px">
-      <div style="font-size:44px;font-weight:900;line-height:.9">1,6<span style="font-size:18px"> m</span></div>
-      <span style="background:#f07143;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;margin-bottom:4px">Bon</span>
-    </div>
-  </div>
-  <div style="padding:14px 18px 0">
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #e6eef5"><span style="font-size:12px;color:#5b7488;font-weight:700">Période</span><span style="font-size:13px;font-weight:900">12 s <span style="color:#5b7488;font-weight:600;font-size:11px">longue</span></span></div>
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #e6eef5"><span style="font-size:12px;color:#5b7488;font-weight:700">Vent</span><span style="font-size:13px;font-weight:900">8 km/h <span style="color:#5b7488;font-weight:600;font-size:11px">offshore</span></span></div>
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #e6eef5"><span style="font-size:12px;color:#5b7488;font-weight:700">Marée</span><span style="font-size:13px;font-weight:900">montante <span style="color:#5b7488;font-weight:600;font-size:11px">PM 12 h 40</span></span></div>
-    <div style="font-size:11px;font-weight:800;color:#5b7488;letter-spacing:.4px;margin:14px 0 8px">HOULE AUJOURD'HUI</div>
-    <div style="display:flex;gap:4px;height:70px"><div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px"><div style="width:100%;height:30px;border-radius:5px;background:#9dceee"></div><span style="font-size:8.5px;color:#5b7488;font-weight:700">6h</span></div><div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px"><div style="width:100%;height:37px;border-radius:5px;background:#9dceee"></div><span style="font-size:8.5px;color:#5b7488;font-weight:700">7h</span></div><div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px"><div style="width:100%;height:44px;border-radius:5px;background:#9dceee"></div><span style="font-size:8.5px;color:#5b7488;font-weight:700">8h</span></div><div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px"><div style="width:100%;height:51px;border-radius:5px;background:#9dceee"></div><span style="font-size:8.5px;color:#5b7488;font-weight:700">9h</span></div><div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px"><div style="width:100%;height:54px;border-radius:5px;background:#f07143"></div><span style="font-size:8.5px;color:#5b7488;font-weight:700">10h</span></div><div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px"><div style="width:100%;height:54px;border-radius:5px;background:#9dceee"></div><span style="font-size:8.5px;color:#5b7488;font-weight:700">11h</span></div><div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px"><div style="width:100%;height:51px;border-radius:5px;background:#9dceee"></div><span style="font-size:8.5px;color:#5b7488;font-weight:700">12h</span></div><div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px"><div style="width:100%;height:44px;border-radius:5px;background:#9dceee"></div><span style="font-size:8.5px;color:#5b7488;font-weight:700">13h</span></div><div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px"><div style="width:100%;height:40px;border-radius:5px;background:#9dceee"></div><span style="font-size:8.5px;color:#5b7488;font-weight:700">14h</span></div><div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px"><div style="width:100%;height:34px;border-radius:5px;background:#9dceee"></div><span style="font-size:8.5px;color:#5b7488;font-weight:700">15h</span></div></div>
-    <div style="margin-top:16px;border:2px solid #f07143;color:#f07143;border-radius:12px;padding:9px;text-align:center;font-weight:900;font-size:12.5px">Signaler un déchet ici</div>
-  </div>
-  <div style="position:absolute;left:0;right:0;bottom:0;display:flex;padding:12px 10px 18px;border-top:1px solid #e6eef5;background:#fff"><div style="flex:1;text-align:center;font-size:10px;font-weight:800;color:#9aaebd"><div style="width:22px;height:22px;border-radius:7px;margin:0 auto 4px;background:#e6eef5"></div>Carte</div><div style="flex:1;text-align:center;font-size:10px;font-weight:800;color:#0273be"><div style="width:22px;height:22px;border-radius:7px;margin:0 auto 4px;background:#0273be"></div>Spots</div><div style="flex:1;text-align:center;font-size:10px;font-weight:800;color:#9aaebd"><div style="width:22px;height:22px;border-radius:7px;margin:0 auto 4px;background:#e6eef5"></div>Signaler</div><div style="flex:1;text-align:center;font-size:10px;font-weight:800;color:#9aaebd"><div style="width:22px;height:22px;border-radius:7px;margin:0 auto 4px;background:#e6eef5"></div>Profil</div></div>
+  <img src="img/app-fiche.webp" alt="Fiche d'un spot dans Swellr : itinéraire, vue satellite et conditions de l'heure (température, vagues, vent, eau, marée, note)" width="276" height="576" loading="lazy" decoding="async">
 </div></div>
 </div>
         <div class="tour-col right">
-          <div class="pt"><b>Être prévenu</b><p>Une notification quand votre spot favori se met à rentrer.</p></div>
-          <div class="pt"><b>Protéger l'océan</b><p>Un déchet sur la plage ? Signalez-le en deux gestes, l'association est prévenue.</p></div>
+          <div class="pt"><b>Être prévenu</b><p>Une notification quand votre spot favori est disponible pour nager.</p></div>
+          <div class="pt"><b>Protéger l'océan</b><p>Un questionnaire de 30 secondes sur l'état du spot : vos réponses aident Surfrider et vous rapportent des points.</p></div>
         </div>
       </div>
     </div>
@@ -424,31 +384,9 @@
       <p class="legal" style="margin-top:24px">En continuant, vous acceptez les <label for="v-mentions" class="lk">conditions d'utilisation</label> et la <label for="v-mentions" class="lk">politique de confidentialité</label>. Aucun mot de passe à retenir.</p>
     </div>
     <div class="auth-phone">
-<div class="phone"><div class="screen" style="background:#e8f4fc;color:#0b2a42;padding:52px 14px 14px">
+<div class="phone"><div class="screen shot">
   <div class="notch"></div>
-  <div style="font-size:12px;font-weight:800;color:#5b7488;letter-spacing:.5px">BONJOUR</div>
-  <div style="font-size:24px;font-weight:900;margin:2px 0 14px">Mes spots</div>
-  <div style="background:#0273be;color:#fff;border-radius:18px;padding:14px;margin-bottom:14px">
-    <div style="font-size:11px;font-weight:800;color:#9dceee;letter-spacing:.5px">ALERTE</div>
-    <div style="font-size:15px;font-weight:900;margin-top:2px">La Gravière rentre bien</div>
-    <div style="font-size:12px;opacity:.85;font-weight:600">1,6 m · 12 s · offshore · demain matin</div>
-  </div>
-  <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:#fff;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,40,80,.06)">
-      <div style="width:44px;height:44px;border-radius:12px;background:#0273be;color:#fff;display:grid;place-items:center;font-weight:900;font-size:13px;flex:none">1,6</div>
-      <div style="flex:1;min-width:0"><div style="font-weight:900;font-size:14px">La Gravière</div><div style="font-size:11.5px;color:#5b7488;font-weight:600">Hossegor · 12 s</div></div>
-      <span style="background:#f07143;color:#fff;font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:999px">Bon</span></div>
-  <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:#fff;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,40,80,.06)">
-      <div style="width:44px;height:44px;border-radius:12px;background:#0273be;color:#fff;display:grid;place-items:center;font-weight:900;font-size:13px;flex:none">1,1</div>
-      <div style="flex:1;min-width:0"><div style="font-weight:900;font-size:14px">Lacanau Sud</div><div style="font-size:11.5px;color:#5b7488;font-weight:600">Lacanau · 10 s</div></div>
-      <span style="background:#e8f4fc;color:#0273be;font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:999px">Moyen</span></div>
-  <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:#fff;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,40,80,.06)">
-      <div style="width:44px;height:44px;border-radius:12px;background:#0273be;color:#fff;display:grid;place-items:center;font-weight:900;font-size:13px;flex:none">1,2</div>
-      <div style="flex:1;min-width:0"><div style="font-weight:900;font-size:14px">La Torche</div><div style="font-size:11.5px;color:#5b7488;font-weight:600">Plomeur · 11 s</div></div>
-      <span style="background:#e8f4fc;color:#0273be;font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:999px">Moyen</span></div>
-  <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:#fff;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,40,80,.06)">
-      <div style="width:44px;height:44px;border-radius:12px;background:#0273be;color:#fff;display:grid;place-items:center;font-weight:900;font-size:13px;flex:none">0,8</div>
-      <div style="flex:1;min-width:0"><div style="font-weight:900;font-size:14px">Côte des Basques</div><div style="font-size:11.5px;color:#5b7488;font-weight:600">Biarritz · 9 s</div></div>
-      <span style="background:#e8f4fc;color:#0273be;font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:999px">Petit</span></div>
+  <img src="img/app-profil.webp" alt="Profil Swellr : points, rang de contributeur et objectifs qui rapportent des points" width="276" height="576" loading="lazy" decoding="async">
 </div></div>
 </div>
     </div>
@@ -483,35 +421,10 @@
         </div>
       </div>
       <div class="hero-visual">
-        
-<div class="phone"><div class="screen">
+
+<div class="phone"><div class="screen shot">
   <div class="notch"></div>
-  <svg width="276" height="576" viewBox="0 0 276 576" style="position:absolute;inset:0">
-    <rect width="276" height="576" fill="#cfe7f7"/>
-    <g stroke="#ffffff" stroke-opacity=".55" stroke-width="1.5" fill="none">
-      <path d="M-10 200 C 30 190 60 210 100 200"/><path d="M-10 300 C 30 290 70 310 120 300"/>
-      <path d="M-10 400 C 30 390 70 410 110 400"/><path d="M-10 500 C 30 490 70 510 120 500"/>
-    </g>
-    <path d="M286 100 L170 112 C 150 116 128 128 116 140 C 108 150 124 160 140 162 C 160 166 172 180 178 200 C 184 222 196 236 192 260 C 188 290 180 320 176 350 C 172 380 168 410 160 430 C 152 446 140 452 134 470 L 134 600 L 286 600 Z" fill="#ffffff"/>
-    <path d="M286 100 L170 112 C 150 116 128 128 116 140 C 108 150 124 160 140 162 C 160 166 172 180 178 200 C 184 222 196 236 192 260 C 188 290 180 320 176 350 C 172 380 168 410 160 430 C 152 446 140 452 134 470 L 134 600" fill="none" stroke="#9dceee" stroke-width="2"/>
-    <g stroke="#e6eef5" stroke-width="2" fill="none"><path d="M200 140 L 260 220"/><path d="M220 300 L 286 340"/><path d="M190 420 L 270 470"/></g>
-    <circle cx="128" cy="148" r="14" fill="#0273be" stroke="#fff" stroke-width="3"/><text x="128" y="152" text-anchor="middle" font-family="Nunito,sans-serif" font-size="9" font-weight="900" fill="#fff">1,2</text><circle cx="180" cy="206" r="14" fill="#0273be" stroke="#fff" stroke-width="3"/><text x="180" y="210" text-anchor="middle" font-family="Nunito,sans-serif" font-size="9" font-weight="900" fill="#fff">0,9</text><circle cx="192" cy="262" r="14" fill="#0273be" stroke="#fff" stroke-width="3"/><text x="192" y="266" text-anchor="middle" font-family="Nunito,sans-serif" font-size="9" font-weight="900" fill="#fff">1,4</text><circle cx="184" cy="318" r="28" fill="#f07143" opacity=".18"/><circle cx="184" cy="318" r="17" fill="#f07143" stroke="#fff" stroke-width="3"/><text x="184" y="322" text-anchor="middle" font-family="Nunito,sans-serif" font-size="10" font-weight="900" fill="#fff">1,6</text>
-  </svg>
-  <div class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5b7488" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Rechercher un spot</div>
-  <div class="card">
-    <span class="chip">Bon</span>
-    <h4>La Gravière</h4>
-    <div class="sub">Hossegor · Landes · niveau confirmé</div>
-    <div class="stats">
-      <div class="stat"><b>1,6 m</b><span>Houle</span></div>
-      <div class="stat"><b>12 s</b><span>Période</span></div>
-      <div class="stat"><b>Off</b><span>Vent 8 km/h</span></div>
-    </div>
-    <svg class="tide" viewBox="0 0 252 34" width="100%" preserveAspectRatio="none">
-      <path d="M0 26 C 40 26 50 6 90 6 S 140 28 180 28 S 230 8 252 8" fill="none" stroke="#9dceee" stroke-width="3"/>
-      <circle cx="118" cy="15" r="5" fill="#0273be" stroke="#fff" stroke-width="2"/>
-    </svg>
-  </div>
+  <img src="img/app-actus.webp" alt="Écran Actus de Swellr : le spot conseillé du jour et les actualités Surfrider" width="276" height="576" loading="lazy" decoding="async">
 </div></div>
 
       </div>
